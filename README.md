@@ -7,6 +7,5 @@ Sur iPhone : ouvrir la page dans Safari, puis « Partager » et « Sur l'écran 
 ## Sources
 
 - Récitation : Abdurrahman As-Sudais, lue directement depuis [EveryAyah](https://everyayah.com).
-- Al-Mulk : [vidéo de Haramain Translations](https://www.youtube.com/watch?v=NYti96AJOFc), affichée avec le lecteur YouTube.
 - Texte arabe : [The Noble Qur'an Encyclopedia](https://quranenc.com), via [quran-json](https://github.com/risan/quran-json) (CC BY-SA 4.0).
 - Phonétique et traduction française de Muhammad Hamidullah : [Tanzil](https://tanzil.net).

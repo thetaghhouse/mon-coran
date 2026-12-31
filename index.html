@@ -94,6 +94,7 @@ nav a[aria-current]{color:var(--turq)}
 .pick b{font-size:17px}.pick .goal{grid-column:1/-1;color:var(--turq);font-weight:600}.pick span{font-size:14px;color:var(--soft)}.pick .bar{grid-column:1/-1;height:6px;background:var(--line)}.pick .bar i{background:var(--turq)}
 details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details.set>div{display:grid;gap:14px;padding:4px 0 8px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600}.addm[hidden]{display:none}
 </style></head><body><div class="top"></div>
 <div id="net" role="status" hidden><p class="w"></p></div>
 <main id="m"><div class="hero"><div class="w"><h1>Mon Coran</h1><p>Chargement…</p></div></div></main>
@@ -278,12 +279,12 @@ const PC='coran-perso-v1',PK=()=>new URL('perso/67',location.href.split('#')[0])
 const lengthOf=u=>new Promise((ok,no)=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>ok(a.duration);a.onerror=no;setTimeout(no,8000);a.src=u});
 function setMine(b,k){if(mine)URL.revokeObjectURL(mine.url);mine=b?{url:URL.createObjectURL(b),t:KNOWN[k].t}:null;paintMine()}
 async function loadMine(){try{const h=await(await caches.open(PC)).match(PK());if(h)setMine(await h.blob(),+h.headers.get('x-known')||0)}catch{}}
-function paintMine(){const b=$('[data-mine]');if(b)b.textContent=mine?'Retirer mon audio d’Al-Mulk':'Ajouter mon audio d’Al-Mulk'}
+function paintMine(){const a=$('.addm'),b=$('.delm');if(a){a.hidden=!!mine;b.hidden=!mine}}
 async function addMine(f){if(!f)return;const u=URL.createObjectURL(f);let d;
   try{d=await lengthOf(u)}catch{return say('Ce fichier ne peut pas être lu. Essaie en MP3 ou M4A.')}finally{URL.revokeObjectURL(u)}
   const k=KNOWN.findIndex(x=>Math.abs(x.dur-d)<1.2);
   if(k<0)return say('Je ne connais pas encore cet enregistrement : envoie-le d’abord à Claude pour caler les versets.');
-  try{const b=new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'});if(cur?.n===67)stop();
+  try{const b=new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'});if(cur?.n===67)stop();navigator.storage?.persist?.().catch(()=>{});
     await(await caches.open(PC)).put(PK(),new Response(b,{headers:{'content-type':b.type,'x-known':String(k)}}));setMine(b,k);say('Ton audio d’Al-Mulk est prêt.')}
   catch{say('Le fichier n’a pas pu être gardé sur ton téléphone.')}}
 async function mineBtn(){if(!mine)return $('#mf').click();if(cur?.n===67)stop();
@@ -317,10 +318,10 @@ const texts={};
 const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
 const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button></div>`;
 function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="hd"><h1>${n}. ${esc(s[0])}</h1>${dlB(n)}</div><p>${esc(s[1])}, ${s[2]} versets</p>
-<button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button></div></div>
+<button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button>${n===67?`<button data-mine class="addm" ${mine?'hidden':''}>Ajouter mon audio</button><input id="mf" type="file" accept="audio/*,.mp3,.m4a" hidden>`:''}</div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
 <div class="w"><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Touche le petit rond quand tu le connais.</p>
-<details class="set"><summary>Réglages</summary><div>${n===67?`<button data-mine>${mine?'Retirer':'Ajouter'} mon audio d’Al-Mulk</button><input id="mf" type="file" accept="audio/*,.mp3,.m4a" hidden>`:''}${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
+<details class="set"><summary>Réglages</summary><div>${n===67?`<button data-mine class="delm" ${mine?'':'hidden'}>Retirer mon audio d’Al-Mulk</button>`:''}${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
 <div class="scroll">${[['ph','Phonétique'],['fr','Français'],['ar','Arabe']].map(o=>`<button class="f" data-show="${o[0]}" aria-pressed="${pref[o[0]]}">${o[1]}</button>`).join('')}</div>
 <div class="seg" role="radiogroup" aria-label="Où j’en suis">${['Pas encore','En cours','Par cœur'].map((t,k)=>`<button role="radio" data-set="${n},${k}">${t}</button>`).join('')}</div>
 <button class="r" data-r="${n}">Je l’ai lue en entier</button><label for="pv">Lue jusqu’au verset<select id="pv" data-n="${n}">${Array.from({length:s[2]+1},(_,i)=>`<option value="${i}">${i||'Pas commencée'}</option>`).join('')}</select></label>${LEG}</div></details></div><div id="vs"><p class="soft">Chargement des versets…</p></div></div>`}
