@@ -101,10 +101,12 @@ details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .bb b{font:500 38px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.bb[aria-pressed=true]{background:#e0c68c;color:#0f2d27}
 .hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
 .addm.pl{display:flex}.addm.pl[aria-pressed=true]{background:#e8a5ad;border-color:#e8a5ad;color:#2a0a10}
+#maj{position:sticky;top:0;z-index:7;display:flex;width:100%;border:0;border-radius:0;background:#e0c68c;color:#0f2d27;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .rec{padding-top:8px}
 .addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:500}.addm[hidden]{display:none}
 </style></head><body><div class="top"></div>
 <div id="net" role="status" hidden><p class="w"></p></div>
+<button id="maj" data-maj hidden>Nouvelle version : touche pour mettre à jour</button>
 <main id="m"><div class="hero"><div class="w"><h1>Mon Coran</h1><p>Chargement…</p></div></div></main>
 <div id="pl" role="region" aria-label="Lecteur audio" hidden><div class="w"><div><b id="pt"></b><span id="ps"></span></div>
 <button id="pp" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg></button>
@@ -173,6 +175,19 @@ function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='obj
   const ok={};for(const k in d){if(!d[k]||typeof d[k]!=='object')continue;if(/^s\d+$/.test(k)&&SU[+k.slice(1)-1])ok[k]=clean(k,d[k]);else if(k==='goal'&&SU[d[k].n-1]&&/^\d{4}-\d\d-\d\d$/.test(d[k].d))ok[k]={n:d[k].n,d:d[k].d}}
   if(!Object.keys(ok).length)return say('Cette sauvegarde est vide ou illisible.');
   const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
+
+/* Mise à jour : compare le numéro de cette page à celui du site. Ne touche ni à la progression ni aux téléchargements. */
+const VER=8;let fresh=0;
+async function lookUp(tell){
+  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).v;fresh=v>VER?v:0}
+  catch{if(tell)say('Impossible de vérifier. Regarde ta connexion.');return}
+  paintVer();if(tell&&!fresh)say('Tu as déjà la dernière version.')}
+function paintVer(){const b=$('#maj');b.hidden=!fresh;const e=$('#ver');if(e)e.textContent=fresh?'Mettre à jour':'Chercher une mise à jour'}
+async function renew(){if(!fresh)return lookUp(true);say('Mise à jour…');
+  try{await(await navigator.serviceWorker?.getRegistration())?.update()}catch{}
+  try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch{}
+  location.reload()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookUp()});
 
 let mt;function say(t,undo,label='Annuler'){$('#undo').textContent=label;$('#msg span').textContent=t;$('#undo').hidden=!undo;$('#undo').onclick=()=>{$('#msg').hidden=true;undo?.()};
   $('#msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('#msg').hidden=true,6000)}
@@ -335,7 +350,7 @@ function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div i
 <div class="nums"><div><b><i class="st k2"></i><em id="n1" style="font-style:normal"></em></b><span>par cœur sur 114</span></div><div><b><i class="st k1"></i><em id="n2" style="font-style:normal"></em></b><span>en cours</span></div><div><b><i class="st r"></i><em id="n3" style="font-style:normal"></em></b><span>du Coran lu</span></div></div></div></div>
 <div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
 <div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
-<div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
+<div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Version de l’app</h3><p class="soft">Tu as la version ${VER}. Une mise à jour garde ta progression et tes téléchargements.</p><button data-maj id="ver">Chercher une mise à jour</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
 <p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique et traduction de Muhammad Hamidullah : <a href="https://tanzil.net">Tanzil</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
 function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
     return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
@@ -399,7 +414,7 @@ async function route(keep){
   if(h===view&&keep!==true)return;view=h;if(!m){from=h;tab=h==='apprendre'?'reviser':h}
   $$('nav a').forEach(a=>a.dataset.v===(m?tab:h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const M=$('#m');
-  if(h==='coran'){M.innerHTML=home();list();paintRec()}
+  if(h==='coran'){M.innerHTML=home();list();paintRec();paintVer()}
   else if(h==='apprendre'){M.innerHTML=learn();paint()}
   else if(h==='reviser'){M.innerHTML=revise();paint()}
   else{const n=+m[1];M.innerHTML=surah(n);shown();paint();
@@ -421,6 +436,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
   else if('rev'in d){ui.rev=!ui.rev;b.setAttribute('aria-pressed',ui.rev);list()}
   else if(d.dl)askDl(+d.dl);
   else if('dlall'in d)allDl();
+  else if('maj'in d)renew();
   else if(d.a)setA(+d.a);
   else if(d.bb){ui.rb=d.bb;if(ui.rq)$('#rq').value=ui.rq='';paintRev()}
   else if('chain'in d){pref.chain=!pref.chain;savePref();b.setAttribute('aria-pressed',pref.chain)}
@@ -436,8 +452,8 @@ async function boot(){
   try{const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
     [SU,IDX]=await Promise.all([j('surahs.json'),j('texts.json')])}
   catch{$('#m p').textContent='La page n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.';return}
-  route();connect();loadDl().then(migrate)}
+  route();connect();loadDl().then(migrate);lookUp()}
 boot();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 </script></body></html>
