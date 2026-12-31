@@ -93,6 +93,10 @@ nav a[aria-current]{color:var(--turq)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;text-decoration:none;padding:12px 0}
 .pick b{font-size:17px}.pick .goal{grid-column:1/-1;color:var(--turq);font-weight:500}.pick span{font-size:14px;color:var(--soft)}.pick .bar{grid-column:1/-1;height:6px;background:var(--line)}.pick .bar i{background:var(--turq)}
 details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}details.set>div{display:grid;gap:14px;padding:4px 0 8px}
+.pres{padding:16px 0 4px}.pres h2{font-size:25px;margin:0 0 6px}#pres{min-height:140px}
+.pres .in{line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.op .in{display:block}
+.more{border:0;background:none;color:var(--turq);padding:0;min-height:44px;font-weight:500}
+#ths:not([hidden]){display:grid;gap:4px}.th{display:grid;justify-items:start;justify-content:stretch;gap:2px;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:inherit;padding:12px 0;font-weight:400;line-height:1.5}.th b{font-weight:600;font-size:17px}.th span:first-child{color:var(--turq);font-size:14px}#ths>.soft{font-size:14px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .pk3{grid-template-columns:minmax(0,1fr) 44px 44px;gap:2px}.pk3 .pick{padding-right:8px}
 .rv[aria-pressed=true]{color:var(--oncoral)}.rv[aria-pressed=true] i{background:var(--coral);border-color:var(--coral)}
@@ -181,7 +185,7 @@ function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='obj
   const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
 
 /* Mise à jour : compare le numéro de cette page à celui du site. Ne touche ni à la progression ni aux téléchargements. */
-const VER=11;let fresh=0;
+const VER=12;let fresh=0;
 async function lookUp(tell){
   try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).v;fresh=v>VER?v:0}
   catch{if(tell)say('Impossible de vérifier. Regarde ta connexion.');return}
@@ -364,7 +368,7 @@ function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div i
 <div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
 <div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
 <div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Version de l’app</h3><p class="soft">Tu as la version ${VER}. Une mise à jour garde ta progression et tes téléchargements.</p><button data-maj id="ver">Chercher une mise à jour</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
-<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique : <a href="https://tanzil.net">Tanzil</a>. Traduction : Dr Nabil Rudwan, Noor International Center, version 1.0.0, et explication : Al-Mukhtasar en français, version 1.0.0, publiées par <a href="https://quranenc.com">QuranEnc.com</a>. Calligraphie des noms : <a href="https://qul.tarteel.ai/resources/font/457">Quranic Universal Library, Tarteel</a> (CC BY 4.0). Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
+<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique : <a href="https://tanzil.net">Tanzil</a>. Traduction : Dr Nabil Rudwan, Noor International Center, version 1.0.0, et explication : Al-Mukhtasar en français, version 1.0.0, publiées par <a href="https://quranenc.com">QuranEnc.com</a>. Présentations des sourates : rédigées par Claude à partir des versets et de cette explication. Calligraphie des noms : <a href="https://qul.tarteel.ai/resources/font/457">Quranic Universal Library, Tarteel</a> (CC BY 4.0). Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
 function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
     return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
   if(ui.rev)a.sort((x,y)=>total(x)-total(y)||y-x);
@@ -384,11 +388,13 @@ const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class=
 function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="cal" lang="ar" role="img" aria-label="${esc(s[3])}"><span aria-hidden="true">surah${p3(n)}</span></div><div class="ttl"><h1>${n}. ${esc(s[0])}</h1><p>${esc(s[1])}, ${s[2]} versets</p>
 <div class="mini"><button data-all="${n}" aria-label="Écouter toute la sourate">${PLAY}Écouter</button><button class="pl" data-a="${n}">${REV}À réviser</button>${dlB(n)}</div></div></div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
-<div class="w"><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Pendant la lecture de toute la sourate, touche un verset pour y aller. Touche le petit rond quand tu le connais.</p>
+<div class="w"><section class="pres" aria-labelledby="ph2"><h2 id="ph2">Ce que la sourate aborde</h2><div id="pres"></div></section><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Pendant la lecture de toute la sourate, touche un verset pour y aller. Touche le petit rond quand tu le connais.</p>
 ${recSel(n===67,'Récitateur')}<details class="set"><summary>Réglages</summary><div>${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
 <div class="scroll">${[['ph','Phonétique'],['fr','Français'],['ar','Arabe']].map(o=>`<button class="f" data-show="${o[0]}" aria-pressed="${pref[o[0]]}">${o[1]}</button>`).join('')}</div>
 <div class="seg" role="radiogroup" aria-label="Où j’en suis">${['Pas encore','En cours','Par cœur'].map((t,k)=>`<button role="radio" data-set="${n},${k}">${t}</button>`).join('')}</div>
 <button class="r" data-r="${n}">Je l’ai lue en entier</button><label for="pv">Lue jusqu’au verset<select id="pv" data-n="${n}">${Array.from({length:s[2]+1},(_,i)=>`<option value="${i}">${i||'Pas commencée'}</option>`).join('')}</select></label>${LEG}</div></details></div><div id="vs"><p class="soft">Chargement des versets…</p></div></div>`}
+let presD;const pres=()=>presD||(presD=fetch('pres.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{presD=0;throw e}));
+const paintPres=(n,[t,l])=>{$('#pres').innerHTML=`<p class="in">${esc(t)}</p><button class="more" data-more aria-expanded="false" aria-controls="ths">Lire la présentation</button><div id="ths" hidden><p class="soft">Touche un thème pour aller au verset.</p>${l.map(([a,z,h,x])=>`<button class="th" data-go="${a}"><span>${a===z?'Verset '+a:'Versets '+a+' à '+z}</span><b>${esc(h)}</b><span>${esc(x)}</span></button>`).join('')}<p class="soft">Présentation rédigée par Claude à partir des versets et de l’explication Al-Mukhtasar. Elle aide à comprendre, elle ne remplace pas un savant.</p></div>`};
 function shown(){const e=$('#vs');if(e){e.classList.toggle('hp',!pref.ph);e.classList.toggle('hf',!pref.fr);e.classList.toggle('ha',!pref.ar)}}
 const fail='<p style="padding:20px 0">Les versets n’ont pas pu être chargés. Vérifie ta connexion, puis rouvre la sourate.</p>';
 const dlB=n=>`<button class="dl" data-dl="${n}"></button>`;
@@ -437,6 +443,7 @@ async function route(keep){
   else if(h==='apprendre'){M.innerHTML=learn();paint()}
   else if(h==='reviser'){M.innerHTML=revise();paint()}
   else{const n=+m[1];M.innerHTML=surah(n);shown();paint();
+    pres().then(x=>{if(view===h)paintPres(n,x[n])},()=>{if(view===h)$('.pres').hidden=true});
     text(n).then(t=>{if(view===h){$('#vs').innerHTML=t.map((x,i)=>verse(n,i+1,x)).join('');paint();mark(true)}},()=>{if(view===h)$('#vs').innerHTML=fail})}
   if(keep!==true)scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -455,6 +462,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
   else if('rev'in d){ui.rev=!ui.rev;b.setAttribute('aria-pressed',ui.rev);list()}
   else if(d.dl)askDl(+d.dl);
   else if(d.ex)openEx(b);
+  else if('more' in d){const o=$('#ths').hidden;$('#ths').hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?'Réduire':'Lire la présentation';b.parentNode.classList.toggle('op',o)}
+  else if(d.go){const e=$('#v'+d.go);if(e){const u=$('.gauge');scrollTo({top:scrollY+e.getBoundingClientRect().top-(parseFloat(getComputedStyle(u).top)||0)-u.offsetHeight-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('.t',e).focus({preventScroll:true})}}
   else if('dlall'in d)allDl();
   else if('maj'in d)renew();
   else if(d.a)setA(+d.a);
