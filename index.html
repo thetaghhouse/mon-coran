@@ -102,6 +102,8 @@ details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
 .addm.pl{display:flex}.addm.pl[aria-pressed=true]{background:#e8a5ad;border-color:#e8a5ad;color:#2a0a10}
 #maj{position:sticky;top:0;z-index:7;display:flex;width:100%;border:0;border-radius:0;background:#e0c68c;color:#0f2d27;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.v .ex{grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--turq);font-size:14px;font-weight:500;padding:0 10px;margin-top:-8px;min-height:44px}.v .ex::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}.v .ex[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.v .exp{grid-column:1/-1;padding:0 12px 14px 10px;font-size:15px;white-space:pre-line}.v.kn .ex{color:inherit}.v.on .ex{color:#e0c68c}
 .rec{padding-top:8px}
 .addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:500}.addm[hidden]{display:none}
 </style></head><body><div class="top"></div>
@@ -177,7 +179,7 @@ function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='obj
   const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
 
 /* Mise à jour : compare le numéro de cette page à celui du site. Ne touche ni à la progression ni aux téléchargements. */
-const VER=9;let fresh=0;
+const VER=10;let fresh=0;
 async function lookUp(tell){
   try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).v;fresh=v>VER?v:0}
   catch{if(tell)say('Impossible de vérifier. Regarde ta connexion.');return}
@@ -308,7 +310,7 @@ async function pump(){
         if(!await c.match(u)){let ok=false;for(let t=0;t<3&&!ok;t++){try{const x=await fetch(u,{signal:sig});if(x.ok){await c.put(u,x);ok=true}}catch(e){if(sig.aborted||e?.name==='QuotaExceededError')throw e}}if(!ok)throw 0}
         prog=++k/L.length*100;paintDl()}};
       const R=await Promise.allSettled([one(),one(),one(),one()]);const bad=R.find(x=>x.status==='rejected');if(bad)throw bad.reason;
-      await text(n);await(await caches.open(DC)).put(mk,new Response('1'));done.add(key);if(mulk)await loadMine();queue.shift()}
+      await text(n);await expl(n).catch(()=>{});await(await caches.open(DC)).put(mk,new Response('1'));done.add(key);if(mulk)await loadMine();queue.shift()}
     catch(e){if(!sig.aborted){queue.length=0;say(e?.name==='QuotaExceededError'?'Plus assez de place sur ton téléphone.':'Téléchargement interrompu. Vérifie ta connexion, puis touche à nouveau la flèche.')}
       else if(queue[0]===n&&key===dk(n))queue.shift()}
     busyDl=0;paintDl()}}
@@ -360,7 +362,7 @@ function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div i
 <div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
 <div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
 <div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Version de l’app</h3><p class="soft">Tu as la version ${VER}. Une mise à jour garde ta progression et tes téléchargements.</p><button data-maj id="ver">Chercher une mise à jour</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
-<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique et traduction de Muhammad Hamidullah : <a href="https://tanzil.net">Tanzil</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
+<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique : <a href="https://tanzil.net">Tanzil</a>. Traduction : Dr Nabil Rudwan, Noor International Center, version 1.0.0, et explication : Al-Mukhtasar en français, version 1.0.0, publiées par <a href="https://quranenc.com">QuranEnc.com</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
 function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
     return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
   if(ui.rev)a.sort((x,y)=>total(x)-total(y)||y-x);
@@ -368,9 +370,15 @@ function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=S
 const opts=(k='reps')=>`<div class="two"><label for="${k}">Répéter chaque verset<select id="${k}">${[[1,'1 fois'],[3,'3 fois'],[5,'5 fois'],[10,'10 fois'],[0,'En boucle']].map(o=>`<option value="${o[0]}"${pref[k]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
 <label for="rate">Vitesse<select id="rate">${[[.75,'Lente'],[1,'Normale']].map(o=>`<option value="${o[0]}"${pref.rate===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>`;
 const LEG='<details class="soft"><summary>Comment lire la phonétique</summary><p style="padding-top:8px">Elle vient d’une source anglophone : « oo » se lit « ou », « ee » un « i » long, « aa » un « a » long, « sh » se lit « ch ». Certains sons arabes n’existent pas en français, donc suis toujours l’audio en premier.</p></details>';
+/* Explication simple d'un verset, chargée seulement quand on l'ouvre */
+const expls={};
+const expl=n=>{const f=IDX[n];return(expls[f]||(expls[f]=fetch('expl/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete expls[f];throw e}))).then(x=>x[n])};
+async function openEx(b){const p=b.nextElementSibling,[n,i]=b.dataset.ex.split(',').map(Number),o=p.hidden;b.setAttribute('aria-expanded',o);p.hidden=!o;if(!o||p.dataset.ok)return;
+  p.textContent='Chargement…';try{const[x,t]=await Promise.all([expl(n),text(n)]);p.textContent=x[i-1]+(t[i-1][3]?'\n\nNote de la traduction : '+t[i-1][3]:'');p.dataset.ok=1}
+  catch{p.textContent='L’explication n’a pas pu être chargée. Vérifie ta connexion.'}}
 const texts={};
 const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
-const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button></div>`;
+const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button><button class="ex" data-ex="${n},${i}" aria-expanded="false" aria-label="Verset ${i} : explication">Explication</button><p class="exp" hidden></p></div>`;
 function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="hd"><h1>${n}. ${esc(s[0])}</h1>${dlB(n)}</div><p>${esc(s[1])}, ${s[2]} versets</p>
 <button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button><button class="addm pl" data-a="${n}"></button></div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
@@ -444,6 +452,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
   else if(d.f){ui.f=d.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()}
   else if('rev'in d){ui.rev=!ui.rev;b.setAttribute('aria-pressed',ui.rev);list()}
   else if(d.dl)askDl(+d.dl);
+  else if(d.ex)openEx(b);
   else if('dlall'in d)allDl();
   else if('maj'in d)renew();
   else if(d.a)setA(+d.a);
