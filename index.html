@@ -4,46 +4,46 @@
 <title>Mon Coran</title>
 <meta name="description" content="Suivre son apprentissage du Coran, écouter, répéter et réviser les 114 sourates.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1746a2">
+<meta name="theme-color" content="#0f3d35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mon Coran">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Figtree:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Figtree:wght@300;400;500&family=Scheherazade+New&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a33);--ink:light-dark(#10203f,#eaf1ff);--soft:light-dark(#53637f,#a9b9d6);--line:light-dark(#d5deec,#29406b);--field:light-dark(#1746a2,#12377f);--card:light-dark(#eef4fc,#142850);--turq:light-dark(#007c80,#3fd0cd);--onturq:light-dark(#fff,#06222b);--coral:light-dark(#c9341f,#ff8f7a);--oncoral:light-dark(#fff,#2b0903)}
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#0a1411);--ink:light-dark(#14241f,#eef2ee);--soft:light-dark(#566660,#a3b3ac);--line:light-dark(#dde4df,#24392f);--field:light-dark(#0f3d35,#0d2e28);--card:light-dark(#eff4f1,#12211c);--turq:light-dark(#86661a,#dcc288);--onturq:light-dark(#fff,#1f1805);--coral:light-dark(#96394c,#e8a5ad);--oncoral:light-dark(#fff,#2a0a10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding:80px 0 190px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:180px}
-h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;line-height:1.1;margin:0}
-h1{font-size:36px}h2{font-size:26px}h3{font-size:19px}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:500;line-height:1.1;margin:0;font-variant-numeric:lining-nums}b{font-weight:500}
+h1{font-size:44px}h2{font-size:30px}h3{font-size:24px}
 p{margin:0}a{color:inherit}
 .w{max-width:760px;margin:auto;padding:0 16px}
 .hero{background:var(--field);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 24px}
 .top{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--field);z-index:6}
 textarea{font:14px/1.4 monospace;width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
-.hero p{color:#dbe8ff}
+.hero p{color:#d5e2dc}
 button,select,input{font:inherit;color:inherit}
 button,select,input,.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px}
-button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,.btn{cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 input,select{width:100%}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .pri{background:var(--field);color:#fff;border-color:var(--field)}
-.hero .pri{background:#fff;color:#1746a2;border-color:#fff}
+.hero .pri{background:#fff;color:#0f3d35;border-color:#fff}
 [aria-pressed=true].k,[aria-checked=true]{background:var(--turq);color:var(--onturq);border-color:var(--turq)}
 [aria-pressed=true].r{background:var(--coral);color:var(--oncoral);border-color:var(--coral)}
 [aria-pressed=true].f{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 svg{width:22px;height:22px;fill:currentColor;flex:none}
 #mos{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:3px;margin:18px 0;cursor:pointer}
-.st{aspect-ratio:1;display:grid;place-items:center;background:#3c68bd;clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
-.st.k1{background:linear-gradient(90deg,#5fe3dd 50%,#3c68bd 50%)}.st.k2{background:#5fe3dd}
-.st.r::after{content:"";width:42%;aspect-ratio:1;border-radius:50%;background:#ff7a5e;box-shadow:0 0 0 1px #1746a2}
+.st{aspect-ratio:1;display:grid;place-items:center;background:#2d5b51;clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+.st.k1{background:linear-gradient(90deg,#e0c68c 50%,#2d5b51 50%)}.st.k2{background:#e0c68c}
+.st.r::after{content:"";width:42%;aspect-ratio:1;border-radius:50%;background:#e8a5ad;box-shadow:0 0 0 1px #0f3d35}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.nums b{display:flex;align-items:center;gap:7px;font:700 30px/1.1 "Reem Kufi",sans-serif}.nums .st{width:20px}
-.nums span{font-size:14px;color:#dbe8ff}
+.nums b{display:flex;align-items:center;gap:7px;font:500 36px/1.1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.nums .st{width:20px}
+.nums span{font-size:14px;color:#d5e2dc}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}.scroll>*{flex:none}
 .tools{padding:16px 0 4px;display:grid;gap:10px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
@@ -52,25 +52,25 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .row button{padding:8px 11px;font-size:14px}
 .sec{padding:22px 0 6px;display:grid;gap:14px}
 .box{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}
-.soft{color:var(--soft)}.big{font:700 52px/1 "Reem Kufi",sans-serif}
-.bar{height:10px;border-radius:9px;background:#3c68bd;overflow:hidden}.bar i{display:block;height:100%;background:#5fe3dd}
+.soft{color:var(--soft)}.big{font:500 58px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}
+.bar{height:10px;border-radius:9px;background:#2d5b51;overflow:hidden}.bar i{display:block;height:100%;background:#e0c68c}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:8px 4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .v{border-bottom:1px solid var(--line);padding:18px 0;display:grid;gap:10px;scroll-margin:90px 0 190px}
 .v.on{background:var(--card);box-shadow:0 0 0 12px var(--card);border-radius:4px}
-.ph{font-size:21px;line-height:1.4;font-weight:600}.ar{font:28px/2.1 "Amiri Quran",serif;direction:rtl;text-align:right}
+.ph{font-size:21px;line-height:1.4;font-weight:500}.ar{font:31px/2 "Scheherazade New","Geeza Pro",serif;direction:rtl;text-align:right}
 .hp .v .ph,.hf .v .fr,.ha .v .ar{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{font-size:14px;padding:8px 12px}
-.n{font:700 17px "Reem Kufi",sans-serif;color:var(--turq)}
+.n{font:500 23px Cormorant,Georgia,serif;font-variant-numeric:lining-nums;color:var(--turq)}
 .hero .back{color:#fff;display:inline-flex;min-height:44px;align-items:center}
 nav,#pl{position:fixed;left:0;right:0;z-index:5;background:var(--bg);border-top:1px solid var(--line)}
 nav{bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav a{display:grid;justify-items:center;gap:2px;padding:9px 0;text-decoration:none;font-size:14px;font-weight:600;color:var(--soft)}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0;text-decoration:none;font-size:14px;font-weight:500;color:var(--soft)}
 nav a[aria-current]{color:var(--turq)}
 #pl{bottom:calc(64px + env(safe-area-inset-bottom));background:var(--field);color:#fff;border:0}
 #pl .w{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,44px);gap:4px;align-items:center;padding-block:8px}
-#pl button{background:none;border:0;padding:0;color:#fff}#pl b,#pl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pl span{font-size:14px;color:#dbe8ff}
+#pl button{background:none;border:0;padding:0;color:#fff}#pl b,#pl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pl span{font-size:14px;color:#d5e2dc}
 #msg{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:56px}
 #msg button{background:none;color:inherit;border-color:currentColor}
 #net{background:var(--coral);color:var(--oncoral);padding:10px 0}
@@ -80,21 +80,28 @@ nav a[aria-current]{color:var(--turq)}
 .v{grid-template-columns:minmax(0,1fr) 44px;gap:0;padding:0;margin:0 -10px;border-radius:14px;border-bottom:0;scroll-margin:100px 0 200px}
 .v+.v{margin-top:4px}
 .v .t{display:block;text-align:start;border:0;background:none;color:inherit;border-radius:14px;padding:12px 4px 12px 10px;font-weight:400;min-height:56px}
-.v .t span{display:block}.v .n{font-size:14px;color:var(--soft)}.v .ph{font-size:20px}.v .fr{font-size:15px}
+.v .t span{display:block}.v .n{font-size:18px;color:var(--soft)}.v .ph{font-size:20px;font-weight:400}.v .fr{font-size:15px}
 .v .dot{border:0;background:none;padding:0;width:44px;height:100%;min-height:44px;align-items:flex-start;padding-top:16px;border-radius:14px}
 .v .dot::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid var(--soft);opacity:.55}
-.v.kn{background:light-dark(#d5f3f0,#0e4a50);color:light-dark(#00494d,#a8f3ee)}.v.kn .soft,.v.kn .n{color:inherit}
+.v.kn{background:light-dark(#f4edda,#2c2a1b);color:light-dark(#4a380d,#f0e2bd)}.v.kn .soft,.v.kn .n{color:inherit}
 .v.kn .dot::before{background:var(--turq);border-color:var(--turq);opacity:1}
-.v.on{background:var(--field);color:#fff;box-shadow:none}.v.on .soft,.v.on .n{color:#dbe8ff}.v.on .dot::before{border-color:#fff}.v.on.kn .dot::before{background:#5fe3dd;border-color:#5fe3dd}
+.v.on{background:var(--field);color:#fff;box-shadow:none}.v.on .soft,.v.on .n{color:#d5e2dc}.v.on .dot::before{border-color:#fff}.v.on.kn .dot::before{background:#e0c68c;border-color:#e0c68c}
 .pk{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
 .dl{width:44px;height:44px;padding:0;border:0;background:none;color:var(--soft)}.dl i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}.dl svg{width:17px;height:17px}
 .dl.ok{color:var(--turq)}.dl.ok i{border-color:var(--turq)}.dl.go i{border:0;background:radial-gradient(closest-side,var(--bg) 80%,#0000 82%),conic-gradient(var(--turq) var(--p),var(--line) 0)}.dl.go{color:var(--turq);font-size:13px}
-.hero .hd{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px}.hero .dl,.hero .dl.ok{color:#fff}.hero .dl i{border-color:#8fb0ee}.hero .dl.ok i{border-color:#5fe3dd;color:#5fe3dd}.hero .dl.go i{background:radial-gradient(closest-side,var(--field) 80%,#0000 82%),conic-gradient(#5fe3dd var(--p),#3c68bd 0)}
+.hero .hd{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px}.hero .dl,.hero .dl.ok{color:#fff}.hero .dl i{border-color:#86a99e}.hero .dl.ok i{border-color:#e0c68c;color:#e0c68c}.hero .dl.go i{background:radial-gradient(closest-side,var(--field) 80%,#0000 82%),conic-gradient(#e0c68c var(--p),#2d5b51 0)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;text-decoration:none;padding:12px 0}
-.pick b{font-size:17px}.pick .goal{grid-column:1/-1;color:var(--turq);font-weight:600}.pick span{font-size:14px;color:var(--soft)}.pick .bar{grid-column:1/-1;height:6px;background:var(--line)}.pick .bar i{background:var(--turq)}
-details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details.set>div{display:grid;gap:14px;padding:4px 0 8px}
+.pick b{font-size:17px}.pick .goal{grid-column:1/-1;color:var(--turq);font-weight:500}.pick span{font-size:14px;color:var(--soft)}.pick .bar{grid-column:1/-1;height:6px;background:var(--line)}.pick .bar i{background:var(--turq)}
+details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}details.set>div{display:grid;gap:14px;padding:4px 0 8px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600}.addm[hidden]{display:none}
+.pk3{grid-template-columns:minmax(0,1fr) 44px 44px;gap:2px}.pk3 .pick{padding-right:8px}
+.rv[aria-pressed=true]{color:var(--oncoral)}.rv[aria-pressed=true] i{background:var(--coral);border-color:var(--coral)}
+.bbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.bb{flex-direction:column;gap:4px;min-height:118px;border-radius:34px;padding:10px 6px;border:0;background:#1d5047;color:#fff;line-height:1.2;font-size:14px}
+.bb b{font:500 38px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.bb[aria-pressed=true]{background:#e0c68c;color:#0f2d27}
+.hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
+.addm.pl{display:flex}.addm.pl[aria-pressed=true]{background:#e8a5ad;border-color:#e8a5ad;color:#2a0a10}
+.addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:500}.addm[hidden]{display:none}
 </style></head><body><div class="top"></div>
 <div id="net" role="status" hidden><p class="w"></p></div>
 <main id="m"><div class="hero"><div class="w"><h1>Mon Coran</h1><p>Chargement…</p></div></div></main>
@@ -118,12 +125,12 @@ const gap=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
 const nice=s=>toD(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 const TOTAL=6236,GOAL={n:67,d:'2027-02-08'};
-let SU=[],IDX={},S={},goal=GOAL,view='',tab='coran',from='coran',ui={q:'',rq:'',f:'all',rev:false},ready=false,col=null;
+let SU=[],IDX={},S={},goal=GOAL,view='',tab='coran',from='coran',ui={q:'',rq:'',rb:'',f:'all',rev:false},ready=false,col=null;
 const pref=Object.assign({reps:5,one:1,chain:false,rate:1,ph:true,fr:true,ar:false},(()=>{try{return JSON.parse(localStorage.getItem('coran-pref'))||{}}catch{return{}}})());
 const savePref=()=>{try{localStorage.setItem('coran-pref',JSON.stringify(pref))}catch{}};
 
-/* Progression : k 0 pas encore, 1 en cours, 2 par cœur ; v versets connus ; p lu jusqu'au verset ; d dernière révision */
-const g=n=>S[n]||{k:0,v:[],p:0,d:''};
+/* Progression : k 0 pas encore, 1 en cours, 2 par cœur ; v versets connus ; p lu jusqu'au verset ; d dernière révision ; a 1 si prévue à réviser */
+const g=n=>S[n]||{k:0,v:[],p:0,d:'',a:0};
 const total=n=>SU[n-1][2];
 const known=n=>g(n).k===2?total(n):g(n).v.length;
 const isK=(n,v)=>g(n).k===2||g(n).v.includes(v);
@@ -144,7 +151,7 @@ function put(n,o){
   S[n]={...g(n),...o};dirty.set('s'+n,S[n]);flush('s'+n);paint();return true}
 function change(n,o,text){const old=g(n);if(put(n,o)&&text)say(text,()=>put(n,old))}
 function clean(id,x){const n=+id.slice(1),t=total(n),i=(a,m)=>Number.isInteger(a)&&a>0?Math.min(a,m):0;
-  return{k:i(x.k,2),v:Array.isArray(x.v)?x.v.filter(a=>Number.isInteger(a)&&a>0&&a<=t):[],p:i(x.p,t),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:''}}
+  return{k:i(x.k,2),v:Array.isArray(x.v)?x.v.filter(a=>Number.isInteger(a)&&a>0&&a<=t):[],p:i(x.p,t),a:i(x.a,1),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:''}}
 function adopt(){const all={...server};for(const[k,x]of dirty)all[k]=x;
   S={};goal=GOAL;
   for(const id in all){if(/^s\d+$/.test(id)&&SU[+id.slice(1)-1])S[+id.slice(1)]=clean(id,all[id]);
@@ -172,6 +179,7 @@ let mt;function say(t,undo,label='Annuler'){$('#undo').textContent=label;$('#msg
 /* Actions */
 const setK=(n,k)=>{const x=g(n);if(x.k===k)return;const nm=SU[n-1][0];
   change(n,{k,v:k===1?x.v:[]},k===2?nm+' : connue par cœur.':k===1?nm+' : en cours.':nm+' : pas encore apprise.')};
+const setA=n=>{const a=g(n).a?0:1;change(n,{a},SU[n-1][0]+(a?' : ajoutée à réviser.':' : retirée de tes révisions.'))};
 function setV(n,v){const t=total(n),x=g(n);let a=x.k===2?Array.from({length:t},(_,i)=>i+1):[...x.v];
   a=a.includes(v)?a.filter(i=>i!==v):[...a,v].sort((p,q)=>p-q);
   const full=a.length===t;change(n,{k:full?2:a.length?1:0,v:full?[]:a},full?'Bravo, tu connais '+SU[n-1][0]+' en entier !':'')}
@@ -279,7 +287,7 @@ const PC='coran-perso-v1',PK=()=>new URL('perso/67',location.href.split('#')[0])
 const lengthOf=u=>new Promise((ok,no)=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>ok(a.duration);a.onerror=no;setTimeout(no,8000);a.src=u});
 function setMine(b,k){if(mine)URL.revokeObjectURL(mine.url);mine=b?{url:URL.createObjectURL(b),t:KNOWN[k].t}:null;paintMine()}
 async function loadMine(){try{const h=await(await caches.open(PC)).match(PK());if(h)setMine(await h.blob(),+h.headers.get('x-known')||0)}catch{}}
-function paintMine(){const a=$('.addm'),b=$('.delm');if(a){a.hidden=!!mine;b.hidden=!mine}}
+function paintMine(){const a=$('.addm[data-mine]'),b=$('.delm');if(a){a.hidden=!!mine;b.hidden=!mine}}
 async function addMine(f){if(!f)return;const u=URL.createObjectURL(f);let d;
   try{d=await lengthOf(u)}catch{return say('Ce fichier ne peut pas être lu. Essaie en MP3 ou M4A.')}finally{URL.revokeObjectURL(u)}
   const k=KNOWN.findIndex(x=>Math.abs(x.dur-d)<1.2);
@@ -318,7 +326,7 @@ const texts={};
 const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
 const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button></div>`;
 function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="hd"><h1>${n}. ${esc(s[0])}</h1>${dlB(n)}</div><p>${esc(s[1])}, ${s[2]} versets</p>
-<button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button>${n===67?`<button data-mine class="addm" ${mine?'hidden':''}>Ajouter mon audio</button><input id="mf" type="file" accept="audio/*,.mp3,.m4a" hidden>`:''}</div></div>
+<button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button><button class="addm pl" data-a="${n}"></button>${n===67?`<button data-mine class="addm" ${mine?'hidden':''}>Ajouter mon audio</button><input id="mf" type="file" accept="audio/*,.mp3,.m4a" hidden>`:''}</div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
 <div class="w"><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Touche le petit rond quand tu le connais.</p>
 <details class="set"><summary>Réglages</summary><div>${n===67?`<button data-mine class="delm" ${mine?'':'hidden'}>Retirer mon audio d’Al-Mulk</button>`:''}${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
@@ -328,15 +336,23 @@ function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom
 function shown(){const e=$('#vs');if(e){e.classList.toggle('hp',!pref.ph);e.classList.toggle('hf',!pref.fr);e.classList.toggle('ha',!pref.ar)}}
 const fail='<p style="padding:20px 0">Les versets n’ont pas pu être chargés. Vérifie ta connexion, puis rouvre la sourate.</p>';
 const dlB=n=>`<button class="dl" data-dl="${n}"></button>`;
-const pick=n=>`<div class="pk"><a class="pick" href="#s-${n}"><b>${n}. ${esc(SU[n-1][0])}</b><span>${known(n)} sur ${total(n)}</span><div class="bar"><i style="width:${known(n)/total(n)*100}%"></i></div>${n===goal.n&&gap(day(),goal.d)>0&&g(n).k<2?`<span class="goal">Objectif${goal.d===GOAL.d?' Ramadan':''} : ${pl(gap(day(),goal.d),'jour')}</span>`:''}</a>${dlB(n)}</div>`;
+const REV='<svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+const revB=n=>`<button class="dl rv" data-a="${n}" aria-pressed="${!!g(n).a}" aria-label="${esc(SU[n-1][0])} : à réviser"><i>${REV}</i></button>`;
+const pick=(n,rev)=>`<div class="pk${rev===true?' pk3':''}"><a class="pick" href="#s-${n}"><b>${n}. ${esc(SU[n-1][0])}</b><span>${known(n)} sur ${total(n)}</span><div class="bar"><i style="width:${known(n)/total(n)*100}%"></i></div>${n===goal.n&&gap(day(),goal.d)>0&&g(n).k<2?`<span class="goal">Objectif${goal.d===GOAL.d?' Ramadan':''} : ${pl(gap(day(),goal.d),'jour')}</span>`:''}</a>${rev===true?revB(n):''}${dlB(n)}</div>`;
 const found=()=>{const q=fold(ui.rq);return SU.map((_,i)=>i+1).filter(n=>!q||fold(SU[n-1][0]).includes(q)||fold(SU[n-1][1]).includes(q)||String(n)===q)};
 const none='<p class="soft">Aucune sourate trouvée.</p>';
 function learn(){return`<div class="hero"><div class="w"><h1>Apprendre</h1><p style="padding-top:8px">Choisis la sourate que tu veux apprendre.</p></div></div><div class="w"><div class="tools"><input id="rq" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.rq)}"></div><div id="ap"></div></div>`}
 function paintLearn(){$('#ap').innerHTML=found().map(pick).join('')||none;paintDl()}
-function revise(){return`<div class="hero"><div class="w"><h1>Réviser</h1><p style="padding-top:8px">Choisis la sourate que tu veux réviser.</p></div></div><div class="w"><div class="tools"><input id="rq" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.rq)}"></div><div class="sec" style="padding-top:8px" id="rv"></div></div>`}
-function paintRev(){const a=found();
-  const part=(t,k)=>{const l=a.filter(n=>g(n).k===k);return l.length?`<div><h2>${t}</h2>${l.map(pick).join('')}</div>`:''};
-  $('#rv').innerHTML=part('En cours',1)+part('Que je connais',2)+part('Les autres',0)||none;paintDl()}
+/* Réviser : trois bulles. « Je ne connais pas encore » regroupe les sourates en cours, puis les autres. */
+const BB=[['k','Je connais déjà',n=>g(n).k===2],['a','J’ai prévu de réviser',n=>!!g(n).a],['n','Je ne connais pas encore',n=>g(n).k<2]];
+const EMPTY={k:'Aucune sourate connue par cœur pour le moment.',a:'Rien de prévu pour le moment. Ouvre une autre bulle et touche la flèche ronde à côté d’une sourate pour l’ajouter ici.',n:'Tu connais toutes les sourates.'};
+function revise(){return`<div class="hero"><div class="w"><h1>Réviser</h1><div class="bbs" role="group" aria-label="Mes sourates">${BB.map(b=>`<button class="bb" data-bb="${b[0]}"><b></b><span>${b[1]}</span></button>`).join('')}</div></div></div><div class="w"><div class="tools"><input id="rq" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.rq)}"></div><p class="soft hint">Touche <i>${REV}</i> pour prévoir de réviser une sourate.</p><div id="rv" style="padding-top:4px"></div></div>`}
+function paintRev(){const all=SU.map((_,i)=>i+1);
+  if(!ui.rb&&ready)ui.rb=all.some(BB[1][2])?'a':'k';
+  const q=ui.rq.trim(),sel=BB.find(b=>b[0]===ui.rb)||BB[0];
+  $$('.bb').forEach((e,i)=>{$('b',e).textContent=all.filter(BB[i][2]).length;e.setAttribute('aria-pressed',!q&&BB[i]===sel)});
+  const l=q?found():all.filter(sel[2]);if(!q&&sel[0]==='n')l.sort((x,y)=>g(y).k-g(x).k||x-y);
+  $('#rv').innerHTML=l.map(n=>pick(n,true)).join('')||(q?none:`<p class="soft" style="padding:12px 0">${EMPTY[sel[0]]}</p>`);paintDl()}
 
 function paint(){
   if(!SU.length)return;
@@ -350,6 +366,7 @@ function paint(){
     $$('.v').forEach(e=>e.classList.toggle('kn',isK(n,+e.dataset.verse)));$('#pv').value=Math.min(x.p,t);
     $$('[data-set]').forEach(e=>e.setAttribute('aria-checked',x.k===+e.dataset.set.split(',')[1]))}
   paintDl();
+  $$('.pl[data-a]').forEach(e=>{const a=!!g(+e.dataset.a).a;e.setAttribute('aria-pressed',a);e.innerHTML=REV+(a?'Prévue à réviser':'Prévoir de la réviser')});
   $$('button[data-k]').forEach(e=>e.setAttribute('aria-pressed',g(+e.dataset.k).k===2));
   $$('button[data-r]').forEach(e=>e.setAttribute('aria-pressed',isR(+e.dataset.r)));
   $$('[data-kv]').forEach(e=>{const[n,v]=e.dataset.kv.split(',').map(Number);e.setAttribute('aria-pressed',isK(n,v))})}
@@ -382,6 +399,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
   else if('rev'in d){ui.rev=!ui.rev;b.setAttribute('aria-pressed',ui.rev);list()}
   else if(d.dl)askDl(+d.dl);
   else if('dlall'in d)allDl();
+  else if(d.a)setA(+d.a);
+  else if(d.bb){ui.rb=d.bb;if(ui.rq)$('#rq').value=ui.rq='';paintRev()}
   else if('mine'in d)mineBtn();
   else if('chain'in d){pref.chain=!pref.chain;savePref();b.setAttribute('aria-pressed',pref.chain)}
   else if(d.show){pref[d.show]=!pref[d.show];savePref();b.setAttribute('aria-pressed',pref[d.show]);shown()}});
