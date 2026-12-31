@@ -74,7 +74,7 @@ nav a[aria-current]{color:var(--turq)}
 #msg{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:56px}
 #msg button{background:none;color:inherit;border-color:currentColor}
 #net{background:var(--coral);color:var(--oncoral);padding:10px 0}
-.gauge{position:sticky;top:0;z-index:3;background:var(--field);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 0 10px}
+.gauge{position:sticky;top:0;z-index:3;background:var(--field);color:#fff;padding:8px 0 10px;top:env(safe-area-inset-top)}
 .gauge .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}.gauge b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gauge .bar{grid-column:1/-1}.bar i{transition:width .35s}
 .gauge,.gauge+.w .v{--gap:0}
 .v{grid-template-columns:minmax(0,1fr) 44px;gap:0;padding:0;margin:0 -10px;border-radius:14px;border-bottom:0;scroll-margin:100px 0 200px}
@@ -100,12 +100,14 @@ details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .bb{flex-direction:column;gap:4px;min-height:118px;border-radius:34px;padding:10px 6px;border:0;background:#1d5047;color:#fff;line-height:1.2;font-size:14px}
 .bb b{font:500 38px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.bb[aria-pressed=true]{background:#e0c68c;color:#0f2d27}
 .hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
-.addm.pl{display:flex}.addm.pl[aria-pressed=true]{background:#e8a5ad;border-color:#e8a5ad;color:#2a0a10}
 #maj{position:sticky;top:0;z-index:7;display:flex;width:100%;border:0;border-radius:0;background:#e0c68c;color:#0f2d27;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .v .ex{grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--turq);font-size:14px;font-weight:500;padding:0 10px;margin-top:-8px;min-height:44px}.v .ex::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}.v .ex[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .v .exp{grid-column:1/-1;padding:0 12px 14px 10px;font-size:15px;white-space:pre-line}.v.kn .ex{color:inherit}.v.on .ex{color:#e0c68c}
 .rec{padding-top:8px}
-.addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:500}.addm[hidden]{display:none}
+@font-face{font-family:"Noms sourates";src:url(fonts/noms-sourates.woff2) format("woff2")}
+.cal{height:112px;display:grid;place-items:center;color:#e0c68c;visibility:hidden}.cal span{font:400 104px/112px "Noms sourates";direction:ltr;white-space:nowrap}.calok .cal{visibility:visible}
+.ttl{text-align:center}.ttl h1{font-size:34px}
+.mini{display:flex;justify-content:center;align-items:center;gap:8px;padding-top:6px}.mini button:not(.dl){position:relative;min-height:44px;border:0;background:none;color:#fff;padding:0 14px;font-size:14px;gap:6px;isolation:isolate}.mini button:not(.dl)::before{content:"";position:absolute;inset:5px 0;border-radius:17px;border:1px solid #86a99e;z-index:-1}.mini svg{width:16px;height:16px}.mini .pl[aria-pressed=true]{color:#2a0a10}.mini .pl[aria-pressed=true]::before{background:#e8a5ad;border-color:#e8a5ad}
 </style></head><body><div class="top"></div>
 <div id="net" role="status" hidden><p class="w"></p></div>
 <button id="maj" data-maj hidden>Nouvelle version : touche pour mettre à jour</button>
@@ -179,7 +181,7 @@ function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='obj
   const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
 
 /* Mise à jour : compare le numéro de cette page à celui du site. Ne touche ni à la progression ni aux téléchargements. */
-const VER=10;let fresh=0;
+const VER=11;let fresh=0;
 async function lookUp(tell){
   try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).v;fresh=v>VER?v:0}
   catch{if(tell)say('Impossible de vérifier. Regarde ta connexion.');return}
@@ -362,7 +364,7 @@ function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div i
 <div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
 <div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
 <div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Version de l’app</h3><p class="soft">Tu as la version ${VER}. Une mise à jour garde ta progression et tes téléchargements.</p><button data-maj id="ver">Chercher une mise à jour</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
-<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique : <a href="https://tanzil.net">Tanzil</a>. Traduction : Dr Nabil Rudwan, Noor International Center, version 1.0.0, et explication : Al-Mukhtasar en français, version 1.0.0, publiées par <a href="https://quranenc.com">QuranEnc.com</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
+<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique : <a href="https://tanzil.net">Tanzil</a>. Traduction : Dr Nabil Rudwan, Noor International Center, version 1.0.0, et explication : Al-Mukhtasar en français, version 1.0.0, publiées par <a href="https://quranenc.com">QuranEnc.com</a>. Calligraphie des noms : <a href="https://qul.tarteel.ai/resources/font/457">Quranic Universal Library, Tarteel</a> (CC BY 4.0). Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
 function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
     return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
   if(ui.rev)a.sort((x,y)=>total(x)-total(y)||y-x);
@@ -379,8 +381,8 @@ async function openEx(b){const p=b.nextElementSibling,[n,i]=b.dataset.ex.split('
 const texts={};
 const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
 const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button><button class="ex" data-ex="${n},${i}" aria-expanded="false" aria-label="Verset ${i} : explication">Explication</button><p class="exp" hidden></p></div>`;
-function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="hd"><h1>${n}. ${esc(s[0])}</h1>${dlB(n)}</div><p>${esc(s[1])}, ${s[2]} versets</p>
-<button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button><button class="addm pl" data-a="${n}"></button></div></div>
+function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="cal" lang="ar" role="img" aria-label="${esc(s[3])}"><span aria-hidden="true">surah${p3(n)}</span></div><div class="ttl"><h1>${n}. ${esc(s[0])}</h1><p>${esc(s[1])}, ${s[2]} versets</p>
+<div class="mini"><button data-all="${n}" aria-label="Écouter toute la sourate">${PLAY}Écouter</button><button class="pl" data-a="${n}">${REV}À réviser</button>${dlB(n)}</div></div></div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
 <div class="w"><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Pendant la lecture de toute la sourate, touche un verset pour y aller. Touche le petit rond quand tu le connais.</p>
 ${recSel(n===67,'Récitateur')}<details class="set"><summary>Réglages</summary><div>${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
@@ -420,7 +422,7 @@ function paint(){
     $$('.v').forEach(e=>e.classList.toggle('kn',isK(n,+e.dataset.verse)));$('#pv').value=Math.min(x.p,t);
     $$('[data-set]').forEach(e=>e.setAttribute('aria-checked',x.k===+e.dataset.set.split(',')[1]))}
   paintDl();
-  $$('.pl[data-a]').forEach(e=>{const a=!!g(+e.dataset.a).a;e.setAttribute('aria-pressed',a);e.innerHTML=REV+(a?'Prévue à réviser':'Prévoir de la réviser')});
+  $$('.pl[data-a]').forEach(e=>{const a=!!g(+e.dataset.a).a;e.setAttribute('aria-pressed',a)});
   $$('button[data-k]').forEach(e=>e.setAttribute('aria-pressed',g(+e.dataset.k).k===2));
   $$('button[data-r]').forEach(e=>e.setAttribute('aria-pressed',isR(+e.dataset.r)));
   $$('[data-kv]').forEach(e=>{const[n,v]=e.dataset.kv.split(',').map(Number);e.setAttribute('aria-pressed',isK(n,v))})}
@@ -470,6 +472,7 @@ async function boot(){
   try{const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
     [SU,IDX]=await Promise.all([j('surahs.json'),j('texts.json')])}
   catch{$('#m p').textContent='La page n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.';return}
+  document.fonts.load('20px "Noms sourates"','surah001').then(f=>f.length&&document.documentElement.classList.add('calok')).catch(()=>{});
   route();connect();loadDl().then(migrate);lookUp()}
 boot();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
