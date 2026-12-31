@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon Coran</title>
+<meta name="description" content="Suivre son apprentissage du Coran, écouter, répéter et réviser les 114 sourates.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1746a2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Coran">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Figtree:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a33);--ink:light-dark(#10203f,#eaf1ff);--soft:light-dark(#53637f,#a9b9d6);--line:light-dark(#d5deec,#29406b);--field:light-dark(#1746a2,#12377f);--card:light-dark(#eef4fc,#142850);--turq:light-dark(#007c80,#3fd0cd);--onturq:light-dark(#fff,#06222b);--coral:light-dark(#c9341f,#ff8f7a);--oncoral:light-dark(#fff,#2b0903)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding:80px 0 190px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:180px}
+h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;line-height:1.1;margin:0}
+h1{font-size:36px}h2{font-size:26px}h3{font-size:19px}
+p{margin:0}a{color:inherit}
+.w{max-width:760px;margin:auto;padding:0 16px}
+.hero{background:var(--field);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 24px}
+.top{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--field);z-index:6}
+textarea{font:14px/1.4 monospace;width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.hero p{color:#dbe8ff}
+button,select,input{font:inherit;color:inherit}
+button,select,input,.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px}
+button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+input,select{width:100%}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.pri{background:var(--field);color:#fff;border-color:var(--field)}
+.hero .pri{background:#fff;color:#1746a2;border-color:#fff}
+[aria-pressed=true].k,[aria-checked=true]{background:var(--turq);color:var(--onturq);border-color:var(--turq)}
+[aria-pressed=true].r{background:var(--coral);color:var(--oncoral);border-color:var(--coral)}
+[aria-pressed=true].f{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+#mos{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:3px;margin:18px 0;cursor:pointer}
+.st{aspect-ratio:1;display:grid;place-items:center;background:#3c68bd;clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+.st.k1{background:linear-gradient(90deg,#5fe3dd 50%,#3c68bd 50%)}.st.k2{background:#5fe3dd}
+.st.r::after{content:"";width:42%;aspect-ratio:1;border-radius:50%;background:#ff7a5e;box-shadow:0 0 0 1px #1746a2}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums b{display:flex;align-items:center;gap:7px;font:700 30px/1.1 "Reem Kufi",sans-serif}.nums .st{width:20px}
+.nums span{font-size:14px;color:#dbe8ff}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}.scroll>*{flex:none}
+.tools{padding:16px 0 4px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.row a{text-decoration:none;display:block;padding:4px 0}.row b{display:block;font-size:17px}
+.row span{font-size:14px;color:var(--soft)}
+.row button{padding:8px 11px;font-size:14px}
+.sec{padding:22px 0 6px;display:grid;gap:14px}
+.box{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}
+.soft{color:var(--soft)}.big{font:700 52px/1 "Reem Kufi",sans-serif}
+.bar{height:10px;border-radius:9px;background:#3c68bd;overflow:hidden}.bar i{display:block;height:100%;background:#5fe3dd}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:8px 4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.v{border-bottom:1px solid var(--line);padding:18px 0;display:grid;gap:10px;scroll-margin:90px 0 190px}
+.v.on{background:var(--card);box-shadow:0 0 0 12px var(--card);border-radius:4px}
+.ph{font-size:21px;line-height:1.45;font-weight:600}.ar{font:28px/2.1 "Amiri Quran",serif;direction:rtl;text-align:right}
+.hp .v .ph,.hf .v .fr,.ha .v .ar{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{font-size:14px;padding:8px 12px}
+.n{font:700 17px "Reem Kufi",sans-serif;color:var(--turq)}
+.hero .back{color:#fff;display:inline-flex;min-height:44px;align-items:center}
+nav,#pl{position:fixed;left:0;right:0;z-index:5;background:var(--bg);border-top:1px solid var(--line)}
+nav{bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0;text-decoration:none;font-size:14px;font-weight:600;color:var(--soft)}
+nav a[aria-current]{color:var(--turq)}
+#pl{bottom:calc(64px + env(safe-area-inset-bottom));background:var(--field);color:#fff;border:0}
+#pl .w{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,44px);gap:4px;align-items:center;padding-block:8px}
+#pl button{background:none;border:0;padding:0;color:#fff}#pl b,#pl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pl span{font-size:14px;color:#dbe8ff}
+#msg{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:56px}
+#msg button{background:none;color:inherit;border-color:currentColor}
+#net{background:var(--coral);color:var(--oncoral);padding:10px 0}
+</style></head><body><div class="top"></div>
+<div id="net" role="status" hidden><p class="w"></p></div>
+<main id="m"><div class="hero"><div class="w"><h1>Mon Coran</h1><p>Chargement…</p></div></div></main>
+<div id="pl" role="region" aria-label="Lecteur audio" hidden><div class="w"><div><b id="pt"></b><span id="ps"></span></div>
+<button id="pp" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg></button>
+<button id="pb" aria-label="Pause"></button>
+<button id="pn" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
+<button id="px" aria-label="Arrêter"><svg viewBox="0 0 24 24"><path d="M6 4.6 4.6 6l6 6-6 6L6 19.4l6-6 6 6 1.4-1.4-6-6 6-6L18 4.6l-6 6z"/></svg></button></div></div>
+<nav aria-label="Pages"><a href="#coran" data-v="coran"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Mon Coran</a><a href="#apprendre" data-v="apprendre"><svg viewBox="0 0 24 24"><path d="M12 3v11.2A3.5 3.5 0 1 0 14 17V8h5V3z"/></svg>Apprendre</a><a href="#reviser" data-v="reviser"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Réviser</a></nav>
+<div id="msg" role="status" hidden><span></span><button id="undo">Annuler</button></div>
+<audio id="au" preload="auto"></audio>
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fold=s=>s.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const gap=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
+const nice=s=>toD(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+const TOTAL=6236,GOAL={n:67,d:'2027-02-08'};
+let SU=[],IDX={},S={},goal=GOAL,view='',ui={q:'',f:'all',rev:false},ready=false,col=null;
+const pref=Object.assign({reps:5,chain:false,rate:1,ph:true,fr:true,ar:false},(()=>{try{return JSON.parse(localStorage.getItem('coran-pref'))||{}}catch{return{}}})());
+const savePref=()=>{try{localStorage.setItem('coran-pref',JSON.stringify(pref))}catch{}};
+
+/* Progression : k 0 pas encore, 1 en cours, 2 par cœur ; v versets connus ; p lu jusqu'au verset ; d dernière révision */
+const g=n=>S[n]||{k:0,v:[],p:0,d:''};
+const total=n=>SU[n-1][2];
+const known=n=>g(n).k===2?total(n):g(n).v.length;
+const isK=(n,v)=>g(n).k===2||g(n).v.includes(v);
+const isR=n=>g(n).p>=total(n);
+
+/* Sauvegarde : un document par sourate, une écriture à la fois */
+const dirty=new Map(),busy=new Set();
+let server={};
+async function flush(id){
+  if(busy.has(id))return;busy.add(id);
+  try{while(dirty.has(id)){const x=dirty.get(id);
+    await col.doc(id).set(x);server[id]=x;
+    if(dirty.get(id)===x)dirty.delete(id)}}
+  catch(e){dirty.delete(id);adopt();say("Pas enregistré : l’espace de ton téléphone est peut-être plein.")}
+  busy.delete(id)}
+function put(n,o){
+  if(!ready){say('Ta progression n’est pas encore chargée. Réessaie dans un instant.');return false}
+  S[n]={...g(n),...o};dirty.set('s'+n,S[n]);flush('s'+n);paint();return true}
+function change(n,o,text){const old=g(n);if(put(n,o)&&text)say(text,()=>put(n,old))}
+function clean(id,x){const n=+id.slice(1),t=total(n),i=(a,m)=>Number.isInteger(a)&&a>0?Math.min(a,m):0;
+  return{k:i(x.k,2),v:Array.isArray(x.v)?x.v.filter(a=>Number.isInteger(a)&&a>0&&a<=t):[],p:i(x.p,t),d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:''}}
+function adopt(){const all={...server};for(const[k,x]of dirty)all[k]=x;
+  S={};goal=GOAL;
+  for(const id in all){if(/^s\d+$/.test(id)&&SU[+id.slice(1)-1])S[+id.slice(1)]=clean(id,all[id]);
+    else if(id==='goal'&&SU[all[id].n-1]&&/^\d{4}-\d\d-\d\d$/.test(all[id].d))goal={n:all[id].n,d:all[id].d}}
+  paint()}
+function net(t){$('#net').hidden=!t;$('#net p').textContent=t||''}
+const KEY='mon-coran-v1';
+const read=()=>{const d=JSON.parse(localStorage.getItem(KEY)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}};
+const write=d=>localStorage.setItem(KEY,JSON.stringify(d));
+function connect(){
+  try{server=read();write(server);ready=true}catch{return net('Ta progression ne peut pas être enregistrée dans ce navigateur.')}
+  col={doc:id=>({set:async x=>{const d=read();d[id]=x;write(d)}})};
+  addEventListener('storage',e=>{if(e.key===KEY){server=read();adopt()}});
+  navigator.storage?.persist?.().catch(()=>{});adopt()}
+async function backup(){const t=JSON.stringify(read());$('#bk').value=t;
+  try{await navigator.clipboard.writeText(t);say('Sauvegarde copiée. Colle-la dans tes notes.')}catch{$('#bk').select();say('Copie le texte affiché et garde-le dans tes notes.')}}
+function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='object'||Array.isArray(d))throw 0}catch{return say('Colle d’abord une sauvegarde dans la case.')}
+  const ok={};for(const k in d){if(!d[k]||typeof d[k]!=='object')continue;if(/^s\d+$/.test(k)&&SU[+k.slice(1)-1])ok[k]=clean(k,d[k]);else if(k==='goal'&&SU[d[k].n-1]&&/^\d{4}-\d\d-\d\d$/.test(d[k].d))ok[k]={n:d[k].n,d:d[k].d}}
+  if(!Object.keys(ok).length)return say('Cette sauvegarde est vide ou illisible.');
+  const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
+
+let mt;function say(t,undo){$('#msg span').textContent=t;$('#undo').hidden=!undo;$('#undo').onclick=()=>{$('#msg').hidden=true;undo?.()};
+  $('#msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('#msg').hidden=true,6000)}
+
+/* Actions */
+const setK=(n,k)=>{const x=g(n);if(x.k===k)return;const nm=SU[n-1][0];
+  change(n,{k,v:k===1?x.v:[]},k===2?nm+' : connue par cœur.':k===1?nm+' : en cours.':nm+' : pas encore apprise.')};
+function setV(n,v){const t=total(n),x=g(n);let a=x.k===2?Array.from({length:t},(_,i)=>i+1):[...x.v];
+  a=a.includes(v)?a.filter(i=>i!==v):[...a,v].sort((p,q)=>p-q);
+  const full=a.length===t;change(n,{k:full?2:a.length?1:0,v:full?[]:a},full?'Bravo, tu connais '+SU[n-1][0]+' en entier !':'')}
+const setR=(n,p)=>change(n,{p},p>=total(n)?SU[n-1][0]+' : lue en entier.':p?'Lu jusqu’au verset '+p+'.':SU[n-1][0]+' : pas encore lue.');
+
+/* Audio : un fichier par verset, lu directement sur everyayah.com */
+const au=$('#au'),next=new Audio();next.preload='auto';let cur=null;
+const hasA=()=>true;
+const p3=n=>String(n).padStart(3,'0'),src=(n,v)=>'https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/'+(v?p3(n)+p3(v):'001001')+'.mp3';
+function start(n,v){au.src=src(n,v);au.defaultPlaybackRate=au.playbackRate=pref.rate;
+  au.play().catch(e=>{if(e.name==='NotAllowedError'&&cur){cur.wait=false;bar()}});
+  if(v<total(n)&&(cur.mode==='all'||pref.chain))next.src=src(n,v+1)}
+function play(n,v,mode,intro){
+  cur={n,v,mode,left:pref.reps,wait:true,intro:!!intro};
+  start(n,intro?0:v);bar();mark(true);
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:SU[n-1][0]+', verset '+v,artist:'Abdurrahman As-Sudais'});
+    navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch{}}
+function stop(){cur=null;au.pause();bar();mark()}
+function step(d){if(!cur)return;const v=cur.v+d;if(v<1||v>total(cur.n))return;play(cur.n,v,cur.mode)}
+au.addEventListener('ended',()=>{if(!cur)return;
+  if(cur.intro){cur.intro=false;return start(cur.n,cur.v)}
+  if(cur.mode==='one'&&(cur.left>1||pref.reps===0)){cur.left--;au.currentTime=0;au.play().catch(()=>{});return bar()}
+  if((cur.mode==='all'||pref.chain)&&cur.v<total(cur.n))return play(cur.n,cur.v+1,cur.mode);
+  stop()});
+au.addEventListener('playing',()=>{if(cur){cur.wait=false;bar()}});
+au.addEventListener('error',()=>{if(cur){stop();say('L’audio n’a pas pu être chargé. Vérifie ta connexion.')}});
+for(const e of['play','pause'])au.addEventListener(e,()=>bar());
+function bar(){$('#pl').hidden=!cur;if(!cur)return;
+  $('#pt').textContent=SU[cur.n-1][0]+', verset '+cur.v;
+  $('#ps').textContent=cur.wait?'Chargement…':cur.mode==='all'?'Sourate entière':pref.reps===0?'En boucle':'Écoute '+Math.max(1,pref.reps-cur.left+1)+' sur '+pref.reps;
+  $('#pb').innerHTML=au.paused?PLAY:PAUSE;$('#pb').setAttribute('aria-label',au.paused?'Lecture':'Pause')}
+function mark(go){$$('.v.on').forEach(e=>e.classList.remove('on'));if(!cur||view!=='s-'+cur.n)return;
+  const e=$('#v'+cur.v);if(e){e.classList.add('on');if(go)e.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+$('#pb').onclick=()=>{if(!cur||cur.wait)return;au.paused?au.play().catch(()=>{}):au.pause()};
+$('#pp').onclick=()=>step(-1);$('#pn').onclick=()=>step(1);$('#px').onclick=stop;
+
+/* Vues */
+const stars=()=>SU.map((_,i)=>`<i class="st" data-star="${i+1}"></i>`).join('');
+const FL=[['all','Toutes'],['k','Par cœur'],['c','En cours'],['n','Pas encore'],['u','À lire']];
+function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div id="mos" role="img" aria-label="Les 114 sourates, une étoile chacune">${stars()}</div>
+<div class="nums"><div><b><i class="st k2"></i><em id="n1" style="font-style:normal"></em></b><span>par cœur sur 114</span></div><div><b><i class="st k1"></i><em id="n2" style="font-style:normal"></em></b><span>en cours</span></div><div><b><i class="st r"></i><em id="n3" style="font-style:normal"></em></b><span>du Coran lu</span></div></div></div></div>
+<div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
+<div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
+<div class="sec"><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
+<p class="soft" style="font-size:14px">Récitation : Abdurrahman As-Sudais, <a href="https://everyayah.com">EveryAyah</a>. Phonétique et traduction de Muhammad Hamidullah : <a href="https://tanzil.net">Tanzil</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
+function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
+    return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
+  if(ui.rev)a.sort((x,y)=>total(x)-total(y)||y-x);
+  $('#list').innerHTML=a.map(n=>`<div class="row" data-n="${n}"><a href="#s-${n}"><b>${n}. ${esc(SU[n-1][0])}</b><span class="i"></span></a><button class="k" data-k="${n}" aria-label="${esc(SU[n-1][0])} : par cœur">Par cœur</button><button class="r" data-r="${n}" aria-label="${esc(SU[n-1][0])} : lue">Lue</button></div>`).join('')||'<p class="soft" style="padding:24px 0">Aucune sourate ici pour le moment.</p>';paint()}
+const opts=()=>`<div class="two"><label for="reps">Répéter chaque verset<select id="reps">${[[1,'1 fois'],[3,'3 fois'],[5,'5 fois'],[10,'10 fois'],[0,'En boucle']].map(o=>`<option value="${o[0]}"${pref.reps===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+<label for="rate">Vitesse<select id="rate">${[[.75,'Lente'],[1,'Normale']].map(o=>`<option value="${o[0]}"${pref.rate===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>`;
+const LEG='<details class="soft"><summary>Comment lire la phonétique</summary><p style="padding-top:8px">Elle vient d’une source anglophone : « oo » se lit « ou », « ee » un « i » long, « aa » un « a » long, « sh » se lit « ch ». Certains sons arabes n’existent pas en français, donc suis toujours l’audio en premier.</p></details>';
+const texts={};
+const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
+const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><div class="n">Verset ${i}</div><div class="ar" lang="ar">${esc(t[2])}</div><div class="ph">${esc(t[0])}</div><div class="fr soft">${esc(t[1])}</div><div class="acts">${hasA(n)?`<button class="pri" data-play="${n},${i}">${PLAY}Répéter</button>`:''}<button class="k" data-kv="${n},${i}">Je le connais</button><button class="r" data-rv="${n},${i}">Lu jusqu’ici</button></div></div>`;
+function surah(n){const s=SU[n-1];return`<div class="hero"><div class="w"><a class="back" href="#coran">‹ Toutes les sourates</a><h1>${n}. ${esc(s[0])}</h1><p>${esc(s[1])}, ${s[2]} versets</p><p id="sp" style="padding:12px 0 6px"></p><div class="bar"><i id="sb"></i></div>
+${hasA(n)?`<button class="pri" style="margin-top:16px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button>`:`<a class="btn pri" style="margin-top:16px;width:100%" href="https://quran.com/${n}">Écouter sur quran.com</a>`}</div></div>
+<div class="w"><div class="sec"><div class="seg" role="radiogroup" aria-label="Où j’en suis">${['Pas encore','En cours','Par cœur'].map((t,k)=>`<button role="radio" data-set="${n},${k}">${t}</button>`).join('')}</div>
+<button class="r" data-r="${n}">Je l’ai lue en entier</button>
+${hasA(n)?opts()+`<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>`:''}
+<div><p class="soft" style="padding-bottom:6px">Afficher (cache tout pour te tester)</p><div class="scroll">${[['ph','Phonétique'],['fr','Français'],['ar','Arabe']].map(o=>`<button class="f" data-show="${o[0]}" aria-pressed="${pref[o[0]]}">${o[1]}</button>`).join('')}</div></div>${LEG}</div><div id="vs"><p class="soft">Chargement des versets…</p></div></div>`}
+function shown(){const e=$('#vs');if(e){e.classList.toggle('hp',!pref.ph);e.classList.toggle('hf',!pref.fr);e.classList.toggle('ha',!pref.ar)}}
+const fail='<p style="padding:20px 0">Les versets n’ont pas pu être chargés. Vérifie ta connexion, puis rouvre la sourate.</p>';
+function learn(){return`<div class="hero"><div class="w"><h1>Apprendre ${esc(SU[goal.n-1][0])}</h1><p id="gd" style="padding:8px 0 16px"></p><div class="big" id="gn"></div><p id="gp" style="padding:8px 0 12px"></p><div class="bar"><i id="gb"></i></div></div></div>
+<div class="w"><div class="sec"><p id="plan"></p><div id="next"></div>${hasA(goal.n)?opts():''}<a class="btn" href="#s-${goal.n}">Voir toute la sourate et cocher mes versets</a>${LEG}
+<div class="box"><h3>Changer d’objectif</h3><label for="gs">Sourate<select id="gs">${SU.map((s,i)=>`<option value="${i+1}"${goal.n===i+1?' selected':''}>${i+1}. ${esc(s[0])}</option>`).join('')}</select></label><label for="gt">Date<input id="gt" type="date" value="${goal.d}"></label></div></div></div>`}
+let nextFor='';
+async function paintLearn(){const n=goal.n,t=total(n),k=known(n),left=t-k,d=gap(day(),goal.d);
+  $('#gd').textContent=(goal.d===GOAL.d?'Avant le Ramadan, vers le ':'Pour le ')+nice(goal.d)+(goal.d===GOAL.d?' selon la lune':'');
+  $('#gn').textContent=d>0?pl(d,'jour'):d===0?'Aujourd’hui':'Date passée';$('#gp').textContent=k+' versets sur '+t+' connus';$('#gb').style.width=k/t*100+'%';
+  const days=Math.max(1,d-7),per=Math.ceil(left/days);
+  $('#plan').textContent=!left?'Tu connais toute la sourate. Récite-la en entier chaque jour pour la garder.':d<=0?'Choisis une nouvelle date plus bas.':d<=7?'Il reste '+pl(left,'verset')+' à apprendre, soit environ '+Math.ceil(left/d)+' par jour.':'Il reste '+pl(left,'verset')+'. Avec '+(per===1?'un nouveau verset':per+' nouveaux versets')+' par jour, tu gardes au moins 7 jours pour réciter la sourate entière.';
+  let v=1;while(v<=t&&isK(n,v))v++;const key=n+','+(left?v:0);
+  if(key!==nextFor||!$('#next').firstChild){nextFor=key;const box=$('#next');if(!left){box.innerHTML='';return}
+    try{const tx=await text(n);if(nextFor!==key||!box.isConnected)return;
+      const x=tx[v-1];box.innerHTML=`<div class="box"><h2>Ton prochain verset : ${v}</h2><div class="ph">${esc(x[0])}</div><div class="soft">${esc(x[1])}</div><div class="acts">${hasA(n)?`<button class="pri" data-play="${n},${v}">${PLAY}Écouter et répéter</button>`:''}<button class="k" data-kv="${n},${v}" aria-pressed="false">Je le connais</button></div></div>`}catch{box.innerHTML=fail}}}
+function revise(){return`<div class="hero"><div class="w"><h1>Réviser</h1><p style="padding-top:8px">Récite de mémoire, puis écoute pour vérifier.</p></div></div><div class="w"><div class="sec" id="rv"></div></div>`}
+function paintRev(){const T=day(),a=SU.map((_,i)=>i+1).filter(n=>g(n).k===2).sort((x,y)=>(g(x).d||'').localeCompare(g(y).d||'')||y-x);
+  const due=a.filter(n=>g(n).d!==T),done=a.filter(n=>g(n).d===T),top=due.slice(0,Math.max(0,3-done.length));
+  const ago=n=>{const d=g(n).d;if(!d)return'Jamais révisée ici';const x=gap(d,T);return x<=0?'Révisée aujourd’hui':x===1?'Révisée hier':'Révisée il y a '+x+' jours'};
+  const line=n=>`<div class="row"><a href="#s-${n}"><b>${n}. ${esc(SU[n-1][0])}</b><span>${ago(n)}</span></a>${hasA(n)?`<button data-all="${n}" aria-label="Écouter ${esc(SU[n-1][0])}">${PLAY}</button>`:'<i></i>'}<button class="k" data-d="${n}" aria-pressed="${g(n).d===T}" aria-label="${esc(SU[n-1][0])} : récitée">Récitée</button></div>`;
+  const rest=due.filter(n=>!top.includes(n));
+  $('#rv').innerHTML=!a.length?'<h2>Rien à réviser pour l’instant</h2><p class="soft">Coche « Par cœur » sur les sourates que tu connais. Elles viendront ici, en commençant par celles que tu n’as pas récitées depuis longtemps.</p><a class="btn pri" href="#coran">Cocher mes sourates</a>':
+  `<div><h2>Aujourd’hui</h2>${top.map(line).join('')}${!top.length?'<p class="soft" style="padding:10px 0">C’est fait pour aujourd’hui.</p>':''}${done.map(line).join('')}</div>`+(rest.length?`<div><h2>Ensuite</h2>${rest.map(line).join('')}</div>`:'')}
+
+function paint(){
+  if(!SU.length)return;
+  if(view==='coran'){let r=0,k2=0,k1=0;SU.forEach((_,i)=>{const x=g(i+1);r+=Math.min(x.p,total(i+1));k2+=x.k===2;k1+=x.k===1});
+    $('#n1').textContent=k2;$('#n2').textContent=k1;const pc=r/TOTAL*100;$('#n3').textContent=(r===TOTAL?100:pc&&pc<10?Math.max(.1,Math.floor(pc*10)/10):Math.floor(pc)).toLocaleString('fr-FR')+' %';
+    $$('#mos .st').forEach(e=>{const n=+e.dataset.star;e.className='st k'+g(n).k+(isR(n)?' r':'')});
+    $$('.row').forEach(e=>{const n=+e.dataset.n,x=g(n);$('.i',e).textContent=SU[n-1][1]+', '+(x.k===1&&x.v.length?x.v.length+' sur '+total(n)+' connus':x.k===1?'en cours':total(n)+' versets')+(x.p&&!isR(n)?', lu jusqu’au '+x.p:'')})}
+  else if(view==='apprendre'){if($('#gs')&&+$('#gs').value!==goal.n||$('#gt').value!==goal.d&&document.activeElement!==$('#gt'))return route(true);paintLearn()}
+  else if(view==='reviser')paintRev();
+  else{const n=+view.slice(2),x=g(n),t=total(n);$('#sp').textContent=known(n)+' sur '+t+' connus, '+(isR(n)?'lue en entier':x.p?'lu jusqu’au verset '+x.p:'pas encore lue');$('#sb').style.width=known(n)/t*100+'%';
+    $$('[data-set]').forEach(e=>e.setAttribute('aria-checked',x.k===+e.dataset.set.split(',')[1]))}
+  $$('button[data-k]').forEach(e=>e.setAttribute('aria-pressed',g(+e.dataset.k).k===2));
+  $$('button[data-r]').forEach(e=>e.setAttribute('aria-pressed',isR(+e.dataset.r)));
+  $$('[data-kv]').forEach(e=>{const[n,v]=e.dataset.kv.split(',').map(Number);e.setAttribute('aria-pressed',isK(n,v))});
+  $$('[data-rv]').forEach(e=>{const[n,v]=e.dataset.rv.split(',').map(Number);e.setAttribute('aria-pressed',g(n).p>=v)})}
+
+async function route(keep){
+  let h=location.hash.slice(1);const m=/^s-(\d+)$/.exec(h);
+  if(!(m&&SU[m[1]-1])&&!['apprendre','reviser'].includes(h))h='coran';
+  if(h===view&&keep!==true)return;view=h;nextFor='';
+  $$('nav a').forEach(a=>a.dataset.v===(m?'coran':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const M=$('#m');
+  if(h==='coran'){M.innerHTML=home();list()}
+  else if(h==='apprendre'){M.innerHTML=learn();paint()}
+  else if(h==='reviser'){M.innerHTML=revise();paint()}
+  else{const n=+m[1];M.innerHTML=surah(n);shown();paint();
+    text(n).then(t=>{if(view===h){$('#vs').innerHTML=t.map((x,i)=>verse(n,i+1,x)).join('');paint();mark(true)}},()=>{if(view===h)$('#vs').innerHTML=fail})}
+  if(keep!==true)scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-star]');if(!b)return;const d=b.dataset;
+  if(d.star)location.hash='s-'+d.star;
+  else if(d.k)setK(+d.k,g(+d.k).k===2?0:2);
+  else if(d.r)setR(+d.r,isR(+d.r)?0:total(+d.r));
+  else if(d.set)setK(...d.set.split(',').map(Number));
+  else if(d.kv)setV(...d.kv.split(',').map(Number));
+  else if(d.rv){const[n,v]=d.rv.split(',').map(Number);setR(n,g(n).p===v?v-1:v)}
+  else if(d.d)put(+d.d,{d:g(+d.d).d===day()?'':day()});
+  else if(d.play)play(...d.play.split(',').map(Number),'one');
+  else if(d.all)play(+d.all,1,'all',d.all!=='1'&&d.all!=='9');
+  else if('backup'in d)backup();
+  else if('restore'in d)restore();
+  else if(d.f){ui.f=d.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()}
+  else if('rev'in d){ui.rev=!ui.rev;b.setAttribute('aria-pressed',ui.rev);list()}
+  else if('chain'in d){pref.chain=!pref.chain;savePref();b.setAttribute('aria-pressed',pref.chain)}
+  else if(d.show){pref[d.show]=!pref[d.show];savePref();b.setAttribute('aria-pressed',pref[d.show]);shown()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;list()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='reps'){pref.reps=+t.value;if(cur)cur.left=pref.reps;savePref();bar()}
+  else if(t.id==='rate'){pref.rate=+t.value;au.defaultPlaybackRate=au.playbackRate=pref.rate;savePref()}
+  else if(t.id==='gs'||t.id==='gt'){const o={n:+$('#gs').value,d:$('#gt').value||goal.d};
+    if(!ready){say('Ta progression n’est pas encore chargée. Réessaie dans un instant.');return route(true)}
+    dirty.set('goal',o);flush('goal');goal=o;route(true)}});
+
+async function boot(){
+  try{const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+    [SU,IDX]=await Promise.all([j('surahs.json'),j('texts.json')])}
+  catch{$('#m p').textContent='La page n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.';return}
+  route();connect()}
+boot();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
