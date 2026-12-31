@@ -101,6 +101,7 @@ details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .bb b{font:500 38px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.bb[aria-pressed=true]{background:#e0c68c;color:#0f2d27}
 .hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
 .addm.pl{display:flex}.addm.pl[aria-pressed=true]{background:#e8a5ad;border-color:#e8a5ad;color:#2a0a10}
+.rec{padding-top:8px}
 .addm{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:500}.addm[hidden]{display:none}
 </style></head><body><div class="top"></div>
 <div id="net" role="status" hidden><p class="w"></p></div>
@@ -126,7 +127,7 @@ const nice=s=>toD(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year
 const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 const TOTAL=6236,GOAL={n:67,d:'2027-02-08'};
 let SU=[],IDX={},S={},goal=GOAL,view='',tab='coran',from='coran',ui={q:'',rq:'',rb:'',f:'all',rev:false},ready=false,col=null;
-const pref=Object.assign({reps:5,one:1,chain:false,rate:1,ph:true,fr:true,ar:false},(()=>{try{return JSON.parse(localStorage.getItem('coran-pref'))||{}}catch{return{}}})());
+const pref=Object.assign({reps:5,one:1,rec:'sudais',mrec:'perso',chain:false,rate:1,ph:true,fr:true,ar:false},(()=>{try{return JSON.parse(localStorage.getItem('coran-pref'))||{}}catch{return{}}})());
 const savePref=()=>{try{localStorage.setItem('coran-pref',JSON.stringify(pref))}catch{}};
 
 /* Progression : k 0 pas encore, 1 en cours, 2 par cœur ; v versets connus ; p lu jusqu'au verset ; d dernière révision ; a 1 si prévue à réviser */
@@ -186,21 +187,37 @@ function setV(n,v){const t=total(n),x=g(n);let a=x.k===2?Array.from({length:t},(
 const setR=(n,p)=>change(n,{p},p>=total(n)?SU[n-1][0]+' : lue en entier.':p?'Lu jusqu’au verset '+p+'.':SU[n-1][0]+' : pas encore lue.');
 
 /* Audio. Un verset seul : son fichier. Une sourate entière : les versets sont collés bout à bout, sans pause.
-   Fichiers d'everyayah.com, en MP3 64 kbit/s constant : la première trame (208 octets) est un en-tête muet. */
+   Fichiers d'everyayah.com, en MP3 : on lit l'en-tête de chacun pour connaître son débit et enlever ce qui n'est pas du son. */
 const au=$('#au');let cur=null,local='',tick=0;
-const HEAD=208,BPS=8000;
-const p3=n=>String(n).padStart(3,'0'),src=(n,v)=>'https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/'+(v?p3(n)+p3(v):'001001')+'.mp3';
+const p3=n=>String(n).padStart(3,'0'),src=(n,v)=>'https://everyayah.com/data/'+(REC.find(x=>x[0]===recOf(n))||REC[0])[2]+'/'+(v?p3(n)+p3(v):'001001')+'.mp3';
+/* Récitateurs : nom, dossier d'everyayah.com, Mo pour tout le Coran. Al-Mulk a son propre choix, « perso » étant l'audio complet intégré. */
+const REC=[['sudais','Abdurrahman As-Sudais','Abdurrahmaan_As-Sudais_64kbps',615],['alafasy','Mishary Alafasy','Alafasy_64kbps',860],['maher','Maher Al-Muaiqly','Maher_AlMuaiqly_64kbps',615],['shuraym','Saoud Ash-Shuraym','Saood_ash-Shuraym_64kbps',530],['ghamadi','Saad Al-Ghamidi','Ghamadi_40kbps',445],['dussary','Yasser Ad-Dussary','Yasser_Ad-Dussary_128kbps',1500],['shatri','Abu Bakr Ash-Shatri','Abu_Bakr_Ash-Shaatree_64kbps',750],['basit','Abdul Basit','Abdul_Basit_Murattal_64kbps',905],['husary','Mahmoud Al-Husary','Husary_64kbps',1230]];
+const recOf=n=>n===67?pref.mrec:pref.rec;
+if(!REC.some(x=>x[0]===pref.rec))pref.rec='sudais';if(pref.mrec!=='perso'&&!REC.some(x=>x[0]===pref.mrec))pref.mrec='perso';
+const own=n=>n===67&&pref.mrec==='perso';
 const silent=(()=>{const N=800,b=new Uint8Array(44+N).fill(128),d=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
   w(0,'RIFF');d.setUint32(4,36+N,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,N,true);
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
 async function blobOf(n,v){const u=src(n,v);
   try{const h=await(await caches.open(AC)).match(u);if(h)return await h.blob()}catch{}
   for(let t=0;;t++)try{const x=await fetch(u);if(!x.ok)throw 0;return await x.blob()}catch(e){if(t>=2)throw e;await new Promise(z=>setTimeout(z,400*(t+1)))}}
-/* Un morceau : assez de versets à partir de v pour durer « sec » secondes. list = versets, at = leur début dans le morceau */
-async function chunk(n,v,sec,alive){const parts=[],list=[],at=[];let size=0;
-  while(v<=total(n)&&size<sec*BPS&&alive()){const L=[];for(let k=v;k<=total(n)&&L.length<4;k++)L.push(k);
-    const B=await Promise.all(L.map(k=>blobOf(n,k)));
-    for(const b of B){if(size>=sec*BPS)break;const c=b.slice(HEAD);list.push(v);at.push(size/BPS);parts.push(c);size+=c.size;v++}}
+/* Son utile d'un MP3 : sans étiquettes ni trame d'en-tête. sec = durée, fmt = format (vide si débit variable, donc impossible à coller) */
+async function sound(b){const u=new Uint8Array(await b.arrayBuffer());let i=0,z=u.length,L=0,br=0,sr=0,fmt='',vbr=false;
+  if(u[0]===73&&u[1]===68&&u[2]===51)i=10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]);
+  if(z>128&&u[z-128]===84&&u[z-127]===65&&u[z-126]===71)z-=128;
+  for(;i<z-4;i++){if(u[i]!==255||(u[i+1]&224)!==224||(u[i+1]>>1&3)!==1)continue;
+    const v=u[i+1]>>3&3,k=u[i+2]>>4,q=u[i+2]>>2&3;if(v===1||!k||k===15||q===3)continue;
+    br=(v===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[k];
+    sr=[44100,48000,32000][q]/(v===3?1:v===2?2:4);L=Math.floor((v===3?144:72)*br*1000/sr)+(u[i+2]>>1&1);
+    fmt=[v,br,sr,u[i+3]>>6===3].join();break}
+  if(!fmt)return{b,sec:0,fmt:''};
+  const h=String.fromCharCode(...u.subarray(i,i+Math.min(L,64)));if(h.includes('Xing')){vbr=true}else if(h.includes('Info'))i+=L;
+  return vbr?{b,sec:0,fmt:''}:{b:b.slice(i,z),sec:(z-i)/(br*125),fmt}}
+/* Un morceau : assez de versets à partir de v pour durer « sec » secondes, tous au même format. list = versets, at = leur début dans le morceau */
+async function chunk(n,v,sec,alive){const parts=[],list=[],at=[];let t=0,fmt=null;
+  out:while(v<=total(n)&&t<sec&&alive()){const L=[];for(let k=v;k<=total(n)&&L.length<4;k++)L.push(k);
+    const B=await Promise.all(L.map(async k=>sound(await blobOf(n,k))));
+    for(const c of B){if(t>=sec||(fmt!==null&&(c.fmt!==fmt||!fmt)))break out;fmt=c.fmt;list.push(v);at.push(t);parts.push(c.b);t+=c.sec;v++}}
   return{blob:new Blob(parts,{type:'audio/mpeg'}),list,at,then:v}}
 const unlock=()=>{cur.load=true;au.loop=false;au.src=silent;au.play().catch(()=>{})};
 function put1(blob,t=0){const old=local;local=URL.createObjectURL(blob);au.src=local;if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);go(t)}
@@ -210,13 +227,13 @@ const lost=me=>{if(cur===me){stop();say('L’audio n’a pas pu être chargé. V
 function play(n,v,mode,intro,reps=pref.one){
   const me=cur={n,v,mode,reps,left:reps,wait:true};bar();mark(true);media();
   clearInterval(tick);tick=setInterval(watch,50);
-  if(n===67){me.file=true;me.list=MT.slice(0,30).map((_,i)=>i+1);me.at=MT;
+  if(own(n)){me.file=true;me.list=MT.slice(0,30).map((_,i)=>i+1);me.at=MT;
     const u=mine||MK;if(au.src!==u||au.error)au.src=u;
     return go(mode==='all'&&v===1?0:MT[v-1])}
   if(mode==='all'){unlock();
     const alive=()=>cur===me;
     (async()=>{const c=await chunk(n,intro?0:v,40,alive);if(!alive())return;use(me,c)})().catch(()=>lost(me));return}
-  if(done.has(n)){unlock();blobOf(n,v).then(b=>{if(cur===me)put1(b)},()=>lost(me))}
+  if(has(n)){unlock();blobOf(n,v).then(b=>{if(cur===me)put1(b)},()=>lost(me))}
   else{au.src=src(n,v);go()}}
 function use(me,c,t=0){me.list=c.list;me.at=c.at;me.v=c.list[0]||me.v;put1(c.blob,t);
   me.next=c.then<=total(me.n)?chunk(me.n,c.then,180,()=>cur===me):null;me.next?.catch(()=>{});bar();mark(true);media()}
@@ -244,56 +261,64 @@ au.addEventListener('ended',async()=>{const me=cur;if(!me||me.load)return;
 au.addEventListener('playing',()=>{if(cur&&!cur.load){cur.wait=false;bar()}});
 au.addEventListener('error',()=>{if(cur&&!cur.load)lost(cur)});
 for(const e of['play','pause'])au.addEventListener(e,()=>bar());
-function media(){try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:SU[cur.n-1][0]+', verset '+Math.max(1,cur.v),artist:'Abdurrahman As-Sudais'});
+function media(){try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:SU[cur.n-1][0]+', verset '+Math.max(1,cur.v),artist:(REC.find(x=>x[0]===recOf(cur.n))||REC[0])[1]});
   m.setActionHandler('nexttrack',()=>step(1));m.setActionHandler('previoustrack',()=>step(-1))}catch{}}
 
 /* Téléchargement : les versets dans un cache, la liste des sourates complètes dans un autre */
 const AC='coran-audio-v1',DC='coran-complet-v1',done=new Set(),queue=[];let busyDl=0,prog=0,abort=null;
-const mark1=n=>new URL('complet/'+n,location.href.split('#')[0]).href;
-async function loadDl(){try{for(const k of await(await caches.open(DC)).keys())done.add(+k.url.split('/').pop())}catch{}paintDl()}
+const dk=n=>own(n)||(recOf(n)==='sudais'&&n!==67)?''+n:recOf(n)+'/'+n;
+const mark1=n=>new URL('complet/'+dk(n),location.href.split('#')[0]).href,has=n=>done.has(dk(n)),count=()=>SU.filter((_,i)=>has(i+1)).length;
+async function loadDl(){try{for(const k of await(await caches.open(DC)).keys())done.add(k.url.split('/complet/').pop())}catch{}paintDl()}
 const ARROW='<svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.6-3.6L18 10.8 12 16.8 6 10.8l1.4-1.4L11 13zM5 18.5h14v2H5z"/></svg>',CHECK='<svg viewBox="0 0 24 24"><path d="M9.5 18.200 3.8 12.5l1.700-1.700 4 4L18.5 5.800l1.700 1.700z"/></svg>';
-function paintDl(){$$('[data-dl]').forEach(b=>{const n=+b.dataset.dl,st=done.has(n)?'ok':busyDl===n||queue.includes(n)?'go':'';
+function paintDl(){$$('[data-dl]').forEach(b=>{const n=+b.dataset.dl,st=has(n)?'ok':busyDl===n||queue.includes(n)?'go':'';
     b.style.setProperty('--p',(busyDl===n?prog:0)+'%');const was=b.dataset.st;if(was===st&&b.firstChild)return;b.dataset.st=st;b.className='dl '+st;
     b.innerHTML='<i>'+(st==='ok'?CHECK:ARROW)+'</i>';b.setAttribute('aria-label',SU[n-1][0]+(st==='ok'?' : téléchargée':st?' : téléchargement en cours, toucher pour arrêter':' : télécharger'))});
-  const e=$('#dlt');if(e){e.textContent=done.size===114?'Tout le Coran est sur ton téléphone.':done.size+' sur 114 téléchargées'+(busyDl?'. En cours : '+SU[busyDl-1][0]+' ('+Math.round(prog)+' %)':'');
-    const a=$('[data-dlall]');a.hidden=done.size===114;a.textContent=busyDl?'Arrêter':'Tout télécharger'}}
+  const e=$('#dlt');if(e){e.textContent=count()===114?'Tout le Coran est sur ton téléphone.':count()+' sur 114 téléchargées'+(busyDl?'. En cours : '+SU[busyDl-1][0]+' ('+Math.round(prog)+' %)':'');
+    const a=$('[data-dlall]');a.hidden=count()===114;a.textContent=busyDl?'Arrêter':'Tout télécharger'}}
 async function pump(){
   if(busyDl)return;
-  while(queue.length){const n=busyDl=queue[0];prog=0;abort=new AbortController();const sig=abort.signal;paintDl();
+  while(queue.length){const n=busyDl=queue[0],key=dk(n),mk=mark1(n),mulk=own(n);prog=0;abort=new AbortController();const sig=abort.signal;paintDl();
     try{const c=await caches.open(AC),L=filesOf(n);
       let i=0,k=0;
       const one=async()=>{while(i<L.length){const u=L[i++];if(sig.aborted)throw 0;
         if(!await c.match(u)){let ok=false;for(let t=0;t<3&&!ok;t++){try{const x=await fetch(u,{signal:sig});if(x.ok){await c.put(u,x);ok=true}}catch(e){if(sig.aborted||e?.name==='QuotaExceededError')throw e}}if(!ok)throw 0}
         prog=++k/L.length*100;paintDl()}};
       const R=await Promise.allSettled([one(),one(),one(),one()]);const bad=R.find(x=>x.status==='rejected');if(bad)throw bad.reason;
-      await text(n);await(await caches.open(DC)).put(mark1(n),new Response('1'));done.add(n);if(n===67)await loadMine();queue.shift()}
+      await text(n);await(await caches.open(DC)).put(mk,new Response('1'));done.add(key);if(mulk)await loadMine();queue.shift()}
     catch(e){if(!sig.aborted){queue.length=0;say(e?.name==='QuotaExceededError'?'Plus assez de place sur ton téléphone.':'Téléchargement interrompu. Vérifie ta connexion, puis touche à nouveau la flèche.')}
-      else if(queue[0]===n)queue.shift()}
+      else if(queue[0]===n&&key===dk(n))queue.shift()}
     busyDl=0;paintDl()}}
 function askDl(n){
   if(!('caches'in window))return say('Ce navigateur ne permet pas de télécharger.');
-  if(done.has(n))return say(SU[n-1][0]+' est sur ton téléphone.',()=>removeDl(n),'Supprimer');
+  if(has(n))return say(SU[n-1][0]+' est sur ton téléphone.',()=>removeDl(n),'Supprimer');
   if(busyDl===n)return abort.abort();
   const i=queue.indexOf(n);if(i>=0)queue.splice(i,1);else queue.push(n);paintDl();pump()}
 function allDl(){if(busyDl){queue.length=0;return abort.abort()}
-  for(let n=1;n<=114;n++)if(!done.has(n))queue.push(n);pump()}
+  for(let n=1;n<=114;n++)if(!has(n))queue.push(n);pump()}
 async function removeDl(n){if(cur?.n===n)stop();
-  try{await(await caches.open(DC)).delete(mark1(n));done.delete(n);paintDl();const c=await caches.open(AC);
-    if(n===67){await c.delete(MK);if(mine)URL.revokeObjectURL(mine);mine='';if(au.src.startsWith('blob:'))au.src=silent}
-    for(let v=1;v<=total(n);v++)if(!(n===1&&v===1))await c.delete(src(n,v))}catch{say('La suppression n’a pas marché.')}}
+  const L=filesOf(n).filter(u=>!u.endsWith('/001001.mp3'));
+  try{await(await caches.open(DC)).delete(mark1(n));done.delete(dk(n));paintDl();const c=await caches.open(AC);
+    if(own(n)){await c.delete(MK);if(mine)URL.revokeObjectURL(mine);mine='';if(au.src.startsWith('blob:'))au.src=silent;return}
+    for(const u of L)await c.delete(u)}catch{say('La suppression n’a pas marché.')}}
 
 /* Al-Mulk : un seul fichier pour toute la sourate. MT = début de chaque verset, puis la fin. */
 const MT=[8.6,16.2,26.43,41.27,51,64.99,71.9,79.58,93.3,108.36,116.12,122.13,130.76,138.73,144.32,155.32,164.23,176.32,185.06,201.54,213.36,223.25,234.4,244.88,251.38,257.78,265.01,278.72,292.64,305.56,320.6],MK=new URL('audio/067.mp3',location.href.split('#')[0]).href;let mine='';
-const filesOf=n=>n===67?[MK]:[...Array.from({length:total(n)},(_,i)=>src(n,i+1)),...(n!==1&&n!==9?[src(n,0)]:[])];
+const filesOf=n=>own(n)?[MK]:[...Array.from({length:total(n)},(_,i)=>src(n,i+1)),...(n!==1&&n!==9?[src(n,0)]:[])];
 async function loadMine(){try{const h=await(await caches.open(AC)).match(MK);if(h&&!mine)mine=URL.createObjectURL(await h.blob())}catch{}}
 /* Versions précédentes : reprend l'audio importé, ou remplace les versets déjà téléchargés */
-async function migrate(){try{const c=await caches.open(AC),was=done.has(67);
+async function migrate(){if(pref.mrec==='perso')try{const c=await caches.open(AC),was=done.has('67');
   if(!await c.match(MK)){const o=await(await caches.open('coran-perso-v1')).match(new URL('perso/67',MK.replace('audio/067.mp3','')).href);
-    if(o){await c.put(MK,new Response(await o.blob(),{headers:{'content-type':'audio/mpeg'}}));await(await caches.open(DC)).put(mark1(67),new Response('1'));done.add(67)}
-    else if(was){done.delete(67);await(await caches.open(DC)).delete(mark1(67));queue.push(67);pump()}
-    if(was)for(let v=1;v<=30;v++)await c.delete(src(67,v))}
+    if(o){await c.put(MK,new Response(await o.blob(),{headers:{'content-type':'audio/mpeg'}}));await(await caches.open(DC)).put(mark1(67),new Response('1'));done.add('67')}
+    else if(was){done.delete('67');await(await caches.open(DC)).delete(mark1(67));queue.push(67);pump()}
+    if(was)for(let v=1;v<=30;v++)await c.delete(src(1,1).replace(/[^/]+\/001001/,'Abdurrahmaan_As-Sudais_64kbps/'+p3(67)+p3(v)))}
   await caches.delete('coran-perso-v1')}catch{}
   await loadMine();paintDl()}
+function setRec(id,mulk){if(mulk)pref.mrec=id;else pref.rec=id;savePref();
+  if(queue.length){queue.length=0;abort?.abort()}
+  const c=cur;if(c&&(c.n===67)===mulk){play(c.n,Math.max(1,c.v),c.mode,0,c.reps)}
+  paintDl();paintRec();say((mulk?'Al-Mulk : ':'Récitateur : ')+(id==='perso'?'ton audio.':REC.find(x=>x[0]===id)[1]+'.'))}
+const recSel=(mulk,t)=>`<label class="rec" for="rec">${t}<select id="rec" data-mulk="${mulk?1:''}">${mulk?`<option value="perso"${pref.mrec==='perso'?' selected':''}>Mon audio (As-Sudais)</option>`:''}${REC.map(x=>`<option value="${x[0]}"${(mulk?pref.mrec:pref.rec)===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>`;
+const paintRec=()=>{const e=$('#mo');if(e)e.textContent=(REC.find(x=>x[0]===pref.rec)[3]/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Go'};
 function bar(){$('#pl').hidden=!cur;if(!cur)return;
   $('#pt').textContent=SU[cur.n-1][0]+(cur.v?', verset '+cur.v:'');
   $('#ps').textContent=cur.wait?'Chargement…':cur.mode==='all'?'Sur '+total(cur.n)+' versets':cur.reps===0?'En boucle':'Écoute '+Math.max(1,cur.reps-cur.left+1)+' sur '+cur.reps;
@@ -310,8 +335,8 @@ function home(){return`<div class="hero"><div class="w"><h1>Mon Coran</h1><div i
 <div class="nums"><div><b><i class="st k2"></i><em id="n1" style="font-style:normal"></em></b><span>par cœur sur 114</span></div><div><b><i class="st k1"></i><em id="n2" style="font-style:normal"></em></b><span>en cours</span></div><div><b><i class="st r"></i><em id="n3" style="font-style:normal"></em></b><span>du Coran lu</span></div></div></div></div>
 <div class="w"><div class="tools"><input id="q" type="search" placeholder="Chercher une sourate" aria-label="Chercher une sourate" value="${esc(ui.q)}">
 <div class="scroll">${FL.map(f=>`<button class="f" data-f="${f[0]}" aria-pressed="${ui.f===f[0]}">${f[1]}</button>`).join('')}<button class="f" data-rev aria-pressed="${ui.rev}">Les courtes d’abord</button></div></div><div id="list"></div>
-<div class="sec"><div class="box"><h3>Écouter sans internet</h3><p class="soft">Tout le Coran prend environ 615 Mo. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
-<p class="soft" style="font-size:14px">Récitation : Abdurrahman As-Sudais, <a href="https://everyayah.com">EveryAyah</a>. Phonétique et traduction de Muhammad Hamidullah : <a href="https://tanzil.net">Tanzil</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
+<div class="sec"><div class="box"><h3>Choisir le récitateur</h3><p class="soft">Il lira toutes les sourates. Al-Mulk a son propre choix, dans sa page.</p>${recSel(false,'Récitateur')}</div><div class="box"><h3>Écouter sans internet</h3><p class="soft">Avec ce récitateur, tout le Coran prend environ <span id="mo"></span>. Fais-le en Wi-Fi et garde l’app ouverte pendant le téléchargement.</p><p id="dlt"></p><button data-dlall>Tout télécharger</button></div><div class="box"><h3>Sauvegarder ma progression</h3><p class="soft">Ta progression reste sur ce téléphone. Copie-la de temps en temps dans tes notes pour pouvoir la retrouver.</p><div class="acts"><button data-backup>Copier ma sauvegarde</button><button data-restore>Restaurer</button></div><label for="bk">Sauvegarde<textarea id="bk" placeholder="Colle ici une sauvegarde à restaurer"></textarea></label></div>
+<p class="soft" style="font-size:14px">Récitations : <a href="https://everyayah.com">EveryAyah</a>. Phonétique et traduction de Muhammad Hamidullah : <a href="https://tanzil.net">Tanzil</a>. Texte arabe : <a href="https://quranenc.com">QuranEnc</a>, via <a href="https://github.com/risan/quran-json">quran-json</a> (CC BY-SA 4.0).</p></div></div>`}
 function list(){const q=fold(ui.q);let a=SU.map((_,i)=>i+1).filter(n=>{const s=SU[n-1],k=g(n).k;
     return(!q||fold(s[0]).includes(q)||fold(s[1]).includes(q)||String(n)===q)&&(ui.f==='all'||(ui.f==='k'&&k===2)||(ui.f==='c'&&k===1)||(ui.f==='n'&&k===0)||(ui.f==='u'&&!isR(n)))});
   if(ui.rev)a.sort((x,y)=>total(x)-total(y)||y-x);
@@ -326,7 +351,7 @@ function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom
 <button class="pri" style="margin-top:14px;width:100%" data-all="${n}">${PLAY}Écouter toute la sourate</button><button class="addm pl" data-a="${n}"></button></div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
 <div class="w"><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Touche le petit rond quand tu le connais.</p>
-<details class="set"><summary>Réglages</summary><div>${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
+${recSel(n===67,'Récitateur')}<details class="set"><summary>Réglages</summary><div>${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
 <div class="scroll">${[['ph','Phonétique'],['fr','Français'],['ar','Arabe']].map(o=>`<button class="f" data-show="${o[0]}" aria-pressed="${pref[o[0]]}">${o[1]}</button>`).join('')}</div>
 <div class="seg" role="radiogroup" aria-label="Où j’en suis">${['Pas encore','En cours','Par cœur'].map((t,k)=>`<button role="radio" data-set="${n},${k}">${t}</button>`).join('')}</div>
 <button class="r" data-r="${n}">Je l’ai lue en entier</button><label for="pv">Lue jusqu’au verset<select id="pv" data-n="${n}">${Array.from({length:s[2]+1},(_,i)=>`<option value="${i}">${i||'Pas commencée'}</option>`).join('')}</select></label>${LEG}</div></details></div><div id="vs"><p class="soft">Chargement des versets…</p></div></div>`}
@@ -374,7 +399,7 @@ async function route(keep){
   if(h===view&&keep!==true)return;view=h;if(!m){from=h;tab=h==='apprendre'?'reviser':h}
   $$('nav a').forEach(a=>a.dataset.v===(m?tab:h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const M=$('#m');
-  if(h==='coran'){M.innerHTML=home();list()}
+  if(h==='coran'){M.innerHTML=home();list();paintRec()}
   else if(h==='apprendre'){M.innerHTML=learn();paint()}
   else if(h==='reviser'){M.innerHTML=revise();paint()}
   else{const n=+m[1];M.innerHTML=surah(n);shown();paint();
@@ -403,6 +428,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
 document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;list()}else if(e.target.id==='rq'){ui.rq=e.target.value;(view==='apprendre'?paintLearn:paintRev)()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='reps'||t.id==='one'){pref[t.id]=+t.value;if(cur)cur.reps=cur.left=+t.value;savePref();bar()}
+  else if(t.id==='rec')setRec(t.value,!!t.dataset.mulk)
   else if(t.id==='pv')setR(+t.dataset.n,+t.value)
   else if(t.id==='rate'){pref.rate=+t.value;au.defaultPlaybackRate=au.playbackRate=pref.rate;savePref()}});
 
