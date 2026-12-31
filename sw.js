@@ -1,6 +1,6 @@
 // Garde la page, les textes et les polices pour s'ouvrir sans connexion.
 // L'audio téléchargé est géré par la page, dans les caches « coran-… ».
-const C='mon-coran-8';
+const C='mon-coran-9';
 const F=['./','surahs.json','texts.json','manifest.webmanifest','icons/180.png',...[1,3,5,8,13,20,27,37,49,79].map(n=>'text/'+n+'.json')];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('mon-coran-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
