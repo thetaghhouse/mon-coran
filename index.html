@@ -105,7 +105,8 @@ details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .bb b{font:500 38px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.bb[aria-pressed=true]{background:#e0c68c;color:#0f2d27}
 .hint{font-size:14px}.hint i{vertical-align:middle;margin:0 2px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center}.hint svg{width:14px;height:14px}
 #maj{position:sticky;top:0;z-index:7;display:flex;width:100%;border:0;border-radius:0;background:#e0c68c;color:#0f2d27;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-.v .ex{grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--turq);font-size:14px;font-weight:500;padding:0 10px;margin-top:-8px;min-height:44px}.v .ex::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}.v .ex[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.v .vx{grid-column:1/-1;display:flex;gap:10px;margin-top:-8px}.v .rp{border:0;background:none;color:var(--turq);font-size:14px;font-weight:500;padding:0 10px;min-height:44px;gap:6px}.rp svg{width:16px;height:16px}.v.kn .rp{color:inherit}.v.on .rp{color:#e0c68c}.v.on.mu{box-shadow:inset 0 0 0 2px #e0c68c}
+.v .ex{border:0;background:none;color:var(--turq);font-size:14px;font-weight:500;padding:0 10px;min-height:44px}.v .ex::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}.v .ex[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .v .exp{grid-column:1/-1;padding:0 12px 14px 10px;font-size:15px;white-space:pre-line}.v.kn .ex{color:inherit}.v.on .ex{color:#e0c68c}
 .rec{padding-top:8px}
 @font-face{font-family:"Noms sourates";src:url(fonts/noms-sourates.woff2) format("woff2")}
@@ -185,7 +186,7 @@ function restore(){let d;try{d=JSON.parse($('#bk').value);if(!d||typeof d!=='obj
   const old=read();try{write(ok)}catch{return say('La sauvegarde n’a pas pu être enregistrée.')}server=ok;adopt();say('Progression restaurée.',()=>{write(old);server=old;adopt()})}
 
 /* Mise à jour : compare le numéro de cette page à celui du site. Ne touche ni à la progression ni aux téléchargements. */
-const VER=12;let fresh=0;
+const VER=13;let fresh=0;
 async function lookUp(tell){
   try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).v;fresh=v>VER?v:0}
   catch{if(tell)say('Impossible de vérifier. Regarde ta connexion.');return}
@@ -242,14 +243,35 @@ async function chunk(n,v,sec,alive){const parts=[],list=[],at=[];let t=0,fmt=nul
     const B=await Promise.all(L.map(async k=>sound(await blobOf(n,k))));
     for(const c of B){if(t>=sec||(fmt!==null&&(c.fmt!==fmt||!fmt)))break out;fmt=c.fmt;list.push(v);at.push(t);parts.push(c.b);t+=c.sec;v++}}
   return{blob:new Blob(parts,{type:'audio/mpeg'}),list,at,then:v}}
+/* Rejouer : le verset, puis un silence pour réciter, dans un seul MP3 que le lecteur répète lui-même (aucun minuteur, donc ça peut continuer écran verrouillé).
+   On suit les trames une par une ; le silence est fait de trames vides au même format. from et to (secondes) découpent l'audio complet d'Al-Mulk. */
+async function withGap(b,from=0,to=1e9){const u=new Uint8Array(await b.arrayBuffer());let i=0,t=0,A=-1,Z=0,H=null,sec=0;
+  if(u[0]===73&&u[1]===68&&u[2]===51)i=10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]);
+  while(i<u.length-4&&t<to){const v=u[i+1]>>3&3,k=u[i+2]>>4,q=u[i+2]>>2&3;
+    if(u[i]!==255||(u[i+1]&224)!==224||(u[i+1]>>1&3)!==1||v===1||!k||k===15||q===3){i++;continue}
+    const br=(v===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[k],sr=[44100,48000,32000][q]/(v===3?1:v===2?2:4),
+      c=v===3?144:72,L=Math.floor(c*br*1000/sr)+(u[i+2]>>1&1),d=c*8/sr;
+    if(i+L>u.length)break;
+    if(!H){const h=String.fromCharCode(...u.subarray(i,i+64));if(h.includes('Xing')||h.includes('Info')){i+=L;continue}
+      H={h:[255,u[i+1]|1,u[i+2]&253,u[i+3]],L:Math.floor(c*br*1000/sr),d}}
+    if(t>=from){if(A<0)A=i;Z=i+L;sec+=d}
+    t+=d;i+=L}
+  if(A<0)throw 0;
+  const gap=sec*1.25+1.5,N=Math.ceil(gap/H.d),m=new Uint8Array(N*H.L);for(let j=0;j<N;j++)m.set(H.h,j*H.L);
+  return{blob:new Blob([u.subarray(A,Z),m],{type:'audio/mpeg'}),sec}}
+let mkB=null;
+async function full(){if(mkB)return mkB;try{mkB=await(await(await caches.open(AC)).match(MK))?.blob()}catch{}
+  if(!mkB){const x=await fetch(MK);if(!x.ok)throw 0;mkB=await x.blob()}return mkB}
 const unlock=()=>{cur.load=true;au.loop=false;au.src=silent;au.play().catch(()=>{})};
-function put1(blob,t=0){const old=local;local=URL.createObjectURL(blob);au.src=local;if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);go(t)}
+function put1(blob,t=0){const old=local;local=URL.createObjectURL(blob);au.src=local;au.loop=cur.mode==='rep';if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);go(t)}
 function go(t=0){cur.load=false;au.defaultPlaybackRate=au.playbackRate=pref.rate;if(t||au.currentTime)au.currentTime=t;if(t&&au.readyState<1){const me=cur,u=au.src;au.addEventListener('loadedmetadata',()=>{if(cur===me&&au.src===u&&Math.abs(au.currentTime-t)>.5)au.currentTime=t},{once:true})}
   const me=cur;au.play().then(()=>{if(cur===me&&!me.load){me.wait=false;bar()}},e=>{if(e.name==='NotAllowedError'&&cur===me){me.wait=false;bar()}})}
 const lost=me=>{if(cur===me){stop();say('L’audio n’a pas pu être chargé. Vérifie ta connexion.')}};
 function play(n,v,mode,intro,reps=pref.one){
-  const me=cur={n,v,mode,reps,left:reps,wait:true};bar();mark(true);media();
+  au.loop=false;const me=cur={n,v,mode,reps,left:reps,wait:true};bar();mark(true);media();
   clearInterval(tick);tick=setInterval(watch,50);
+  if(mode==='rep'){unlock();
+    (own(n)?full().then(b=>withGap(b,MT[v-1],MT[v])):blobOf(n,v).then(b=>withGap(b))).then(c=>{if(cur===me){me.sec=c.sec;put1(c.blob)}},()=>lost(me));return}
   if(own(n)){me.file=true;me.list=MT.slice(0,30).map((_,i)=>i+1);me.at=MT;
     const u=mine||MK;if(au.src!==u||au.error)au.src=u;
     return go(mode==='all'&&v===1?0:MT[v-1])}
@@ -275,6 +297,7 @@ function resume(){const me=cur;if(!me)return;
 const toggle=()=>{if(!cur||(cur.wait&&!cur.dead))return;if(au.paused||cur.dead)resume();else{cur.pos=au.currentTime;au.pause()}};
 /* Suit le verset en cours, et s'arrête à la fin du verset touché quand tout est dans un seul fichier */
 function watch(){if(cur?.wait&&!cur.load&&!au.paused&&!au.ended&&au.readyState>2){cur.wait=false;bar()}
+  if(cur?.mode==='rep'&&!cur.load){const m=au.currentTime>=cur.sec;if(m!==!!cur.mute){cur.mute=m;bar();mark()}}
   if(!cur||cur.load||cur.wait||cur.dead||!cur.list)return;const t=au.currentTime;
   if(cur.mode==='all'){let i=0;while(i+1<cur.list.length&&t>=cur.at[i+1]-.03)i++;const v=cur.list[i]||1;
     if(v!==cur.v){cur.v=v;bar();mark(true);media()}
@@ -353,10 +376,10 @@ const recSel=(mulk,t)=>`<label class="rec" for="rec">${t}<select id="rec" data-m
 const paintRec=()=>{const e=$('#mo');if(e)e.textContent=(REC.find(x=>x[0]===pref.rec)[3]/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Go'};
 function bar(){$('#pl').hidden=!cur;if(!cur)return;
   $('#pt').textContent=SU[cur.n-1][0]+(cur.v?', verset '+cur.v:'');
-  $('#ps').textContent=cur.wait?'Chargement…':cur.mode==='all'?(au.paused?'En pause, sur ':'Sur ')+total(cur.n)+' versets':cur.fin?'Terminé, touche pour réécouter':cur.reps===0?'En boucle':'Écoute '+Math.max(1,cur.reps-cur.left+1)+' sur '+cur.reps;
+  $('#ps').textContent=cur.wait?'Chargement…':cur.mode==='rep'?(au.paused?'En pause':cur.mute?'À toi de réciter':'Écoute, puis récite'):cur.mode==='all'?(au.paused?'En pause, sur ':'Sur ')+total(cur.n)+' versets':cur.fin?'Terminé, touche pour réécouter':cur.reps===0?'En boucle':'Écoute '+Math.max(1,cur.reps-cur.left+1)+' sur '+cur.reps;
   const z=au.paused;$('#pb').innerHTML=z?PLAY:PAUSE;$('#pb').setAttribute('aria-label',z?'Lecture':'Pause')}
-function mark(go){$$('.v.on').forEach(e=>e.classList.remove('on'));if(!cur||view!=='s-'+cur.n)return;
-  const e=$('#v'+cur.v);if(e){e.classList.add('on');if(go)e.scrollIntoView({block:cur.mode==='all'?'center':'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+function mark(go){$$('.v.on').forEach(e=>e.classList.remove('on','mu'));$$('.rp').forEach(e=>{const o=cur?.mode==='rep'&&e.dataset.rep===cur.n+','+cur.v;if(o!==(e.getAttribute('aria-pressed')==='true')){e.setAttribute('aria-pressed',o);$('span',e).textContent=o?'Arrêter':'Rejouer'}});if(!cur||view!=='s-'+cur.n)return;
+  const e=$('#v'+cur.v);if(e){e.classList.add('on');e.classList.toggle('mu',!!cur.mute);if(go)e.scrollIntoView({block:cur.mode==='all'?'center':'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 $('#pb').onclick=toggle;
 $('#pp').onclick=()=>step(-1);$('#pn').onclick=()=>step(1);$('#px').onclick=stop;
 
@@ -379,16 +402,17 @@ const LEG='<details class="soft"><summary>Comment lire la phonétique</summary><
 /* Explication simple d'un verset, chargée seulement quand on l'ouvre */
 const expls={};
 const expl=n=>{const f=IDX[n];return(expls[f]||(expls[f]=fetch('expl/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete expls[f];throw e}))).then(x=>x[n])};
-async function openEx(b){const p=b.nextElementSibling,[n,i]=b.dataset.ex.split(',').map(Number),o=p.hidden;b.setAttribute('aria-expanded',o);p.hidden=!o;if(!o||p.dataset.ok)return;
+async function openEx(b){const p=$('.exp',b.closest('.v')),[n,i]=b.dataset.ex.split(',').map(Number),o=p.hidden;b.setAttribute('aria-expanded',o);p.hidden=!o;if(!o||p.dataset.ok)return;
   p.textContent='Chargement…';try{const[x,t]=await Promise.all([expl(n),text(n)]);p.textContent=x[i-1]+(t[i-1][3]?'\n\nNote de la traduction : '+t[i-1][3]:'');p.dataset.ok=1}
   catch{p.textContent='L’explication n’a pas pu être chargée. Vérifie ta connexion.'}}
 const texts={};
 const text=n=>{const f=IDX[n];return(texts[f]||(texts[f]=fetch('text/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete texts[f];throw e}))).then(x=>x[n])};
-const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button><button class="ex" data-ex="${n},${i}" aria-expanded="false" aria-label="Verset ${i} : explication">Explication</button><p class="exp" hidden></p></div>`;
+const LOOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>';
+const verse=(n,i,t)=>`<div class="v" id="v${i}" data-verse="${i}"><button class="t" data-play="${n},${i}"><span class="n">${i}</span><span class="ar" lang="ar">${esc(t[2])}</span><span class="ph">${esc(t[0])}</span><span class="fr soft">${esc(t[1])}</span></button><button class="dot" data-kv="${n},${i}" aria-label="Verset ${i} : je le connais"></button><div class="vx"><button class="ex" data-ex="${n},${i}" aria-expanded="false" aria-label="Verset ${i} : explication">Explication</button><button class="rp" data-rep="${n},${i}" aria-pressed="false">${LOOP}<span>Rejouer</span></button></div><p class="exp" hidden></p></div>`;
 function surah(n){const s=SU[n-1];return`<div class="hero" style="padding-bottom:12px"><div class="w"><a class="back" href="#${from}">‹ ${from==='reviser'?'Réviser':from==='apprendre'?'Apprendre':'Toutes les sourates'}</a><div class="cal" lang="ar" role="img" aria-label="${esc(s[3])}"><span aria-hidden="true">surah${p3(n)}</span></div><div class="ttl"><h1>${n}. ${esc(s[0])}</h1><p>${esc(s[1])}, ${s[2]} versets</p>
 <div class="mini"><button data-all="${n}" aria-label="Écouter toute la sourate">${PLAY}Écouter</button><button class="pl" data-a="${n}">${REV}À réviser</button>${dlB(n)}</div></div></div></div>
 <div class="gauge"><div class="w"><b>${esc(s[0])}</b><span id="sp"></span><div class="bar"><i id="sb"></i></div></div></div>
-<div class="w"><section class="pres" aria-labelledby="ph2"><h2 id="ph2">Ce que la sourate aborde</h2><div id="pres"></div></section><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Pendant la lecture de toute la sourate, touche un verset pour y aller. Touche le petit rond quand tu le connais.</p>
+<div class="w"><section class="pres" aria-labelledby="ph2"><h2 id="ph2">Ce que la sourate aborde</h2><div id="pres"></div></section><div class="sec" style="padding-top:12px;gap:4px"><p class="soft">Touche un verset pour l’écouter. Pendant la lecture de toute la sourate, touche un verset pour y aller. Touche le petit rond quand tu le connais. « Rejouer » répète le verset en te laissant le temps de le réciter.</p>
 ${recSel(n===67,'Récitateur')}<details class="set"><summary>Réglages</summary><div>${opts('one')}<button class="f" data-chain aria-pressed="${pref.chain}">Enchaîner les versets</button>
 <div class="scroll">${[['ph','Phonétique'],['fr','Français'],['ar','Arabe']].map(o=>`<button class="f" data-show="${o[0]}" aria-pressed="${pref[o[0]]}">${o[1]}</button>`).join('')}</div>
 <div class="seg" role="radiogroup" aria-label="Où j’en suis">${['Pas encore','En cours','Par cœur'].map((t,k)=>`<button role="radio" data-set="${n},${k}">${t}</button>`).join('')}</div>
@@ -455,6 +479,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-sta
   else if(d.set)setK(...d.set.split(',').map(Number));
   else if(d.kv)setV(...d.kv.split(',').map(Number));
   else if(d.play){const[n,v]=d.play.split(',').map(Number);if(cur&&cur.n===n&&cur.v===v&&!cur.wait)toggle();else if(cur&&cur.n===n&&cur.mode==='all')jump(v);else play(n,v,'one',0)}
+  else if(d.rep){const[n,v]=d.rep.split(',').map(Number);if(cur?.mode==='rep'&&cur.n===n&&cur.v===v)stop();else play(n,v,'rep',0)}
   else if(d.all)play(+d.all,1,'all',d.all!=='1'&&d.all!=='9');
   else if('backup'in d)backup();
   else if('restore'in d)restore();
